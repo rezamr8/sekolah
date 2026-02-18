@@ -29,125 +29,125 @@ export type NavItem = {
 export const dashboardNav: NavItem[] = [
   {
     title: "Overview",
-    href: "/dashboard",
+    href: "/",
     icon: LayoutDashboard,
   },
   {
     title: "Administrasi Utama",
-    href: "/dashboard/admin",
+    href: "/admin",
     items: [
       {
         title: "Manajemen User",
-        href: "/dashboard/admin/users",
+        href: "/admin/users",
         icon: Users,
       },
       {
         title: "Data Guru",
-        href: "/dashboard/teachers",
+        href: "/teachers",
         icon: Briefcase,
       },
       {
         title: "Profil Siswa",
-        href: "/dashboard/students",
+        href: "/students",
         icon: GraduationCap,
       },
       {
         title: "Tahun Ajaran",
-        href: "/dashboard/academic-years",
+        href: "/academic-years",
         icon: CalendarDays,
       },
       {
         title: "Kelas",
-        href: "/dashboard/class-rooms",
+        href: "/class-rooms",
         icon: FolderKanban,
       },
       {
         title: "Mata Pelajaran",
-        href: "/dashboard/subjects",
+        href: "/subjects",
         icon: ListTodo,
       },
       {
         title: "PPDB Online",
-        href: "/dashboard/admin/ppdb",
+        href: "/admin/ppdb",
         icon: FileText,
       },
     ],
   },
   {
     title: "Akademik & Belajar",
-    href: "/dashboard/academic",
+    href: "/academic",
     items: [
       {
         title: "Jadwal Pelajaran",
-        href: "/dashboard/academic/schedule",
+        href: "/academic/schedule",
         icon: Calendar,
       },
       {
         title: "Jurnal Mengajar",
-        href: "/dashboard/academic/journals",
+        href: "/academic/journals",
         icon: History,
       },
       {
         title: "Presensi / Absensi",
-        href: "/dashboard/academic/attendance",
+        href: "/academic/attendance",
         icon: CheckSquare,
       },
       {
         title: "E-Rapor & Penilaian",
-        href: "/dashboard/academic/grades",
+        href: "/academic/grades",
         icon: UserCheck,
       },
       {
         title: "LMS & Tugas",
-        href: "/dashboard/academic/lms",
+        href: "/academic/lms",
         icon: BookOpen,
       },
     ],
   },
   {
     title: "Keuangan (SPP)",
-    href: "/dashboard/finance",
+    href: "/finance",
     items: [
       {
         title: "Tagihan & SPP",
-        href: "/dashboard/finance/billing",
+        href: "/finance/billing",
         icon: CreditCard,
       },
       {
         title: "Laporan Keuangan",
-        href: "/dashboard/finance/reports",
+        href: "/finance/reports",
         icon: FileText,
       },
     ],
   },
   {
     title: "Komunikasi",
-    href: "/dashboard/communication",
+    href: "/communication",
     items: [
       {
         title: "Portal Orang Tua",
-        href: "/dashboard/communication/portal",
+        href: "/communication/portal",
         icon: MessageCircle,
       },
       {
         title: "Pengumuman",
-        href: "/dashboard/communication/announcements",
+        href: "/communication/announcements",
         icon: MessageCircle,
       },
     ],
   },
   {
     title: "Sarana & Prasarana",
-    href: "/dashboard/assets",
+    href: "/assets",
     items: [
       {
         title: "Perpustakaan",
-        href: "/dashboard/assets/library",
+        href: "/assets/library",
         icon: Library,
       },
       {
         title: "Inventaris Aset",
-        href: "/dashboard/assets/inventory",
+        href: "/assets/inventory",
         icon: Package,
       },
     ],

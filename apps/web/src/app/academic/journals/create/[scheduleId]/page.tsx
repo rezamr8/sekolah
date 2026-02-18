@@ -40,7 +40,7 @@ export default function CreateJournalPage() {
     onSuccess: () => {
       toast.success("Jurnal berhasil disimpan!");
       queryClient.invalidateQueries({ queryKey: ["journals-history"] });
-      router.push("/dashboard/academic/journals");
+      router.push("/academic/journals");
     },
     onError: (error: any) => {
       toast.error(error.response?.data?.message || "Gagal menyimpan jurnal");
@@ -61,7 +61,7 @@ export default function CreateJournalPage() {
     <div className="font-display">
       <div className="max-w-3xl mx-auto">
         
-        <Link href="/dashboard/academic/journals" className="inline-flex items-center text-slate-500 hover:text-slate-900 mb-6 transition-colors font-medium text-sm">
+        <Link href="/academic/journals" className="inline-flex items-center text-slate-500 hover:text-slate-900 mb-6 transition-colors font-medium text-sm">
           <ArrowLeft className="w-4 h-4 mr-2" />
           Kembali ke Jurnal
         </Link>

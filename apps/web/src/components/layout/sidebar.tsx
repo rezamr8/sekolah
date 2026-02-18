@@ -27,7 +27,7 @@ export function Sidebar() {
     <aside className="hidden lg:flex w-64 flex-col fixed inset-y-0 z-50 bg-slate-900 text-white shadow-xl transition-all font-display">
       {/* 1. Brand Logo */}
       <div className="h-16 flex items-center px-6 border-b border-slate-800">
-        <Link href="/dashboard" className="flex items-center gap-3 group">
+        <Link href="/" className="flex items-center gap-3 group">
           <div className="w-8 h-8 bg-[#ec5b13] rounded-lg flex items-center justify-center shadow-lg shadow-orange-900/20">
             <span className="material-symbols-outlined text-white text-[20px]">school</span>
           </div>
