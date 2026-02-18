@@ -1,0 +1,8 @@
+{
+  "name": "sekolah-monorepo",
+  "workspaces": ["apps/*"],
+  "private": true,
+  "dependencies": {
+    "date-fns": "^4.1.0"
+  }
+}
