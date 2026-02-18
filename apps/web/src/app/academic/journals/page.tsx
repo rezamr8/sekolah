@@ -102,7 +102,7 @@ export default function JournalsPage() {
 
                         <div className="mt-auto pt-4 relative z-10">
                             <Link 
-                                href={`/dashboard/academic/journals/create/${schedule.id}`}
+                                href={`/academic/journals/create/${schedule.id}`}
                                 className="flex items-center justify-center gap-2 w-full bg-slate-900 text-white hover:bg-[#ec5b13] px-4 py-2.5 rounded-lg text-sm font-bold transition-all shadow-lg shadow-slate-900/10 hover:shadow-orange-900/20"
                             >
                                 <Plus className="w-4 h-4" />
