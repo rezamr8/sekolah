@@ -2,28 +2,34 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { authClient } from "@/lib/auth-client";
 import Link from "next/link";
 import { format } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
 import { Calendar, Plus, History, Clock, ChevronRight, BookOpen, Search } from "lucide-react";
 
 export default function JournalsPage() {
-  // Fetch Schedules for Today (Simulation: Fetch all monday schedules for now since seed is MONDAY)
-  // In real app, we filter by current dayOfWeek
+  const { data: session } = authClient.useSession();
+  const teacherId = session?.user?.id;
+
   const { data: schedules = [], isLoading: loadingSchedules } = useQuery({
-    queryKey: ["schedules-today"],
+    queryKey: ["schedules-today", teacherId],
     queryFn: async () => {
-      const res = await api.get("/schedules");
-      return res.data.data ?? [];
+      if (!teacherId) return [];
+      const res = await api.get(`/schedules?teacherId=${teacherId}`);
+      return res.data ?? [];
     },
+    enabled: !!teacherId,
   });
 
   const { data: journals = [], isLoading: loadingJournals } = useQuery({
-    queryKey: ["journals-history"],
+    queryKey: ["journals-history", teacherId],
     queryFn: async () => {
-      const res = await api.get("/journals");
+      if (!teacherId) return [];
+      const res = await api.get(`/journals?teacherId=${teacherId}`);
       return res.data.data ?? [];
     },
+    enabled: !!teacherId,
   });
 
   return (

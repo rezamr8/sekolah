@@ -8,10 +8,42 @@ import { GraduationCap, LogOut } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 
+const ROLE_LABELS: Record<string, string> = {
+  ADMIN: "Administrator",
+  TEACHER: "Guru",
+  STUDENT: "Siswa",
+  PARENT: "Orang Tua",
+  STAFF: "Staff",
+};
+
 export function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const { data: session } = authClient.useSession();
+  
+  const userRole = (session?.user?.role as string) || "ADMIN";
+  const roleLabel = ROLE_LABELS[userRole] || "User";
+
+  const filteredNav = dashboardNav.filter((item) => {
+    if (!item.roles) return true;
+    return item.roles.includes(userRole);
+  }).map((item) => {
+    if (item.items) {
+      return {
+        ...item,
+        items: item.items.filter((subItem) => {
+          if (!subItem.roles) return true;
+          return subItem.roles.includes(userRole);
+        }),
+      };
+    }
+    return item;
+  }).filter((item) => {
+    if (item.items) {
+      return item.items.length > 0;
+    }
+    return true;
+  });
 
   const handleLogout = async () => {
     await authClient.signOut({
@@ -25,7 +57,6 @@ export function Sidebar() {
 
   return (
     <aside className="hidden lg:flex w-64 flex-col fixed inset-y-0 z-50 bg-slate-900 text-white shadow-xl transition-all font-display">
-      {/* 1. Brand Logo */}
       <div className="h-16 flex items-center px-6 border-b border-slate-800">
         <Link href="/" className="flex items-center gap-3 group">
           <div className="w-8 h-8 bg-[#ec5b13] rounded-lg flex items-center justify-center shadow-lg shadow-orange-900/20">
@@ -35,10 +66,8 @@ export function Sidebar() {
         </Link>
       </div>
 
-      {/* 2. Navigation */}
       <div className="flex-1 overflow-y-auto py-6 px-3 space-y-1 scrollbar-thin scrollbar-thumb-slate-700">
-        {dashboardNav.map((item, index) => {
-          // Group Header
+        {filteredNav.map((item, index) => {
           if (item.items && item.items.length > 0) {
             return (
               <div key={index} className="mb-6 last:mb-0">
@@ -65,13 +94,12 @@ export function Sidebar() {
                           {subItem.title}
                         </Link>
                      )
-                   })}
+                    })}
                 </div>
               </div>
             );
           }
 
-          // Single Item
           const isActive = pathname === item.href;
           const Icon = item.icon;
           return (
@@ -92,7 +120,6 @@ export function Sidebar() {
         })}
       </div>
 
-      {/* 3. Footer / User Info */}
       <div className="p-4 border-t border-slate-800 bg-slate-900">
         <div className="flex items-center gap-3 px-2 cursor-pointer group">
             <div className="relative">
@@ -103,7 +130,7 @@ export function Sidebar() {
             </div>
             <div className="flex flex-col min-w-0">
                 <span className="text-sm font-semibold text-white truncate group-hover:text-[#ec5b13] transition-colors">{session?.user?.name || "User"}</span>
-                <span className="text-xs text-slate-500 truncate">Super Admin</span>
+                <span className="text-xs text-slate-500 truncate">{roleLabel}</span>
             </div>
             <button onClick={handleLogout} className="ml-auto text-slate-500 hover:text-white transition-colors">
                 <span className="material-symbols-outlined text-[18px]">logout</span>

@@ -16,7 +16,10 @@ import {
   ListTodo,
   GraduationCap,
   Briefcase,
-  History
+  History,
+  Settings,
+  ClipboardList,
+  UserCog
 } from "lucide-react";
 
 export type NavItem = {
@@ -24,7 +27,10 @@ export type NavItem = {
   href: string;
   icon?: any;
   items?: NavItem[];
+  roles?: string[];
 };
+
+const iconProps = { className: "w-5 h-5" };
 
 export const dashboardNav: NavItem[] = [
   {
@@ -33,23 +39,15 @@ export const dashboardNav: NavItem[] = [
     icon: LayoutDashboard,
   },
   {
-    title: "Administrasi Utama",
+    title: "Administrasi",
     href: "/admin",
+    icon: Settings,
+    roles: ["ADMIN"],
     items: [
       {
         title: "Manajemen User",
         href: "/admin/users",
         icon: Users,
-      },
-      {
-        title: "Data Guru",
-        href: "/teachers",
-        icon: Briefcase,
-      },
-      {
-        title: "Profil Siswa",
-        href: "/students",
-        icon: GraduationCap,
       },
       {
         title: "Tahun Ajaran",
@@ -74,8 +72,28 @@ export const dashboardNav: NavItem[] = [
     ],
   },
   {
-    title: "Akademik & Belajar",
+    title: "Data Master",
+    href: "/data",
+    icon: UserCog,
+    roles: ["ADMIN"],
+    items: [
+      {
+        title: "Data Guru",
+        href: "/teachers",
+        icon: Briefcase,
+      },
+      {
+        title: "Data Siswa",
+        href: "/students",
+        icon: GraduationCap,
+      },
+    ],
+  },
+  {
+    title: "Akademik",
     href: "/academic",
+    icon: BookOpen,
+    roles: ["ADMIN", "TEACHER"],
     items: [
       {
         title: "Jadwal Pelajaran",
@@ -86,6 +104,7 @@ export const dashboardNav: NavItem[] = [
         title: "Jurnal Mengajar",
         href: "/academic/journals",
         icon: History,
+        roles: ["TEACHER"],
       },
       {
         title: "Presensi / Absensi",
@@ -97,16 +116,13 @@ export const dashboardNav: NavItem[] = [
         href: "/academic/grades",
         icon: UserCheck,
       },
-      {
-        title: "LMS & Tugas",
-        href: "/academic/lms",
-        icon: BookOpen,
-      },
     ],
   },
   {
-    title: "Keuangan (SPP)",
+    title: "Keuangan",
     href: "/finance",
+    icon: CreditCard,
+    roles: ["ADMIN"],
     items: [
       {
         title: "Tagihan & SPP",
@@ -123,12 +139,9 @@ export const dashboardNav: NavItem[] = [
   {
     title: "Komunikasi",
     href: "/communication",
+    icon: MessageCircle,
+    roles: ["ADMIN", "TEACHER"],
     items: [
-      {
-        title: "Portal Orang Tua",
-        href: "/communication/portal",
-        icon: MessageCircle,
-      },
       {
         title: "Pengumuman",
         href: "/communication/announcements",
@@ -137,8 +150,10 @@ export const dashboardNav: NavItem[] = [
     ],
   },
   {
-    title: "Sarana & Prasarana",
+    title: "Sarana",
     href: "/assets",
+    icon: Package,
+    roles: ["ADMIN"],
     items: [
       {
         title: "Perpustakaan",
@@ -146,7 +161,7 @@ export const dashboardNav: NavItem[] = [
         icon: Library,
       },
       {
-        title: "Inventaris Aset",
+        title: "Inventaris",
         href: "/assets/inventory",
         icon: Package,
       },
