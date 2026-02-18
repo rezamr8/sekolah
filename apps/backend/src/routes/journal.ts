@@ -62,7 +62,7 @@ export const journalRoutes = new Elysia({ prefix: "/journals" })
             limit: t.Optional(t.String())
         })
     })
-    .get("/:id", async ({ params: { id }, error }) => {
+    .get("/:id", async ({ params: { id } }) => {
         const journal = await prisma.teachingJournal.findUnique({
             where: { id },
             include: {
@@ -76,42 +76,39 @@ export const journalRoutes = new Elysia({ prefix: "/journals" })
             }
         });
 
-        if (!journal) return error(404, { message: "Journal not found" });
+        if (!journal) throw new Error("Journal not found");
         return journal;
     }, {
         params: t.Object({ id: t.String() })
     })
-    .post("/", async ({ body, error }) => {
+    .post("/", async ({ body }) => {
         const { scheduleId, topic, notes, evidence } = body;
 
-        // 1. Validate Schedule
         const schedule = await prisma.classSchedule.findUnique({
             where: { id: scheduleId },
             include: { teacher: true }
         });
 
-        if (!schedule) return error(404, { message: "Schedule not found" });
+        if (!schedule) throw new Error("Schedule not found");
 
-        // 2. Create Journal
-        // Note: In real app, we should validate if the logged-in user IS the teacher
         try {
             return await prisma.teachingJournal.create({
                 data: {
                     scheduleId,
-                    teacherId: schedule.teacherId, // Auto-assign based on schedule
+                    teacherId: schedule.teacherId,
                     topic,
                     notes,
                     evidence,
-                    date: new Date() // Record for TODAY
+                    date: new Date()
                 }
             });
         } catch (e) {
-            return error(500, { message: "Failed to create journal", details: e });
+            throw new Error("Failed to create journal");
         }
     }, {
         body: JournalSchema
     })
-    .put("/:id", async ({ params: { id }, body, error }) => {
+    .put("/:id", async ({ params: { id }, body }) => {
         try {
             return await prisma.teachingJournal.update({
                 where: { id },
@@ -122,17 +119,17 @@ export const journalRoutes = new Elysia({ prefix: "/journals" })
                 }
             });
         } catch (e) {
-            return error(500, { message: "Failed to update journal", details: e });
+            throw new Error("Failed to update journal");
         }
     }, {
         params: t.Object({ id: t.String() }),
         body: t.Partial(JournalSchema)
     })
-    .delete("/:id", async ({ params: { id }, error }) => {
+    .delete("/:id", async ({ params: { id } }) => {
         try {
             return await prisma.teachingJournal.delete({ where: { id } });
         } catch (e) {
-            return error(500, { message: "Failed to delete journal", details: e });
+            throw new Error("Failed to delete journal");
         }
     }, {
         params: t.Object({ id: t.String() })

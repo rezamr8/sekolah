@@ -9,7 +9,7 @@ const AssessmentSchema = t.Object({
     classId: t.String(),
     teacherId: t.String(),
     academicYearId: t.String(),
-    date: t.Optional(t.String({ format: "date" })), // ISO YYYY-MM-DD
+    date: t.Optional(t.String({ format: "date" })),
 });
 
 const GradeInputSchema = t.Object({
@@ -20,7 +20,6 @@ const GradeInputSchema = t.Object({
 
 export const assessmentRoutes = new Elysia({ prefix: "/assessments" })
     .get("/", async () => {
-        // TODO: Filter by current user role/context
         return await prisma.assessment.findMany({
             include: { subject: true, class: true },
             orderBy: { date: "desc" }
@@ -35,7 +34,7 @@ export const assessmentRoutes = new Elysia({ prefix: "/assessments" })
     }, {
         params: t.Object({ classId: t.String() })
     })
-    .get("/:id", async ({ params: { id }, error }) => {
+    .get("/:id", async ({ params: { id } }) => {
         const assessment = await prisma.assessment.findUnique({
             where: { id },
             include: { 
@@ -46,12 +45,12 @@ export const assessmentRoutes = new Elysia({ prefix: "/assessments" })
                 class: true
             }
         });
-        if (!assessment) return error(404, "Assessment not found");
+        if (!assessment) throw new Error("Assessment not found");
         return assessment;
     }, {
         params: t.Object({ id: t.String() })
     })
-    .post("/", async ({ body, error }) => {
+    .post("/", async ({ body }) => {
         try {
             return await prisma.assessment.create({
                 data: {
@@ -60,12 +59,12 @@ export const assessmentRoutes = new Elysia({ prefix: "/assessments" })
                 }
             });
         } catch (e) {
-            return error(500, { message: "Failed to create assessment", details: e });
+            throw new Error("Failed to create assessment");
         }
     }, {
         body: AssessmentSchema
     })
-    .post("/:id/grades", async ({ params: { id }, body, error }) => {
+    .post("/:id/grades", async ({ params: { id }, body }) => {
         const { grades } = body;
         
         try {
@@ -92,7 +91,7 @@ export const assessmentRoutes = new Elysia({ prefix: "/assessments" })
                 )
             );
         } catch (e) {
-            return error(500, { message: "Failed to save grades", details: e });
+            throw new Error("Failed to save grades");
         }
     }, {
         params: t.Object({ id: t.String() }),
@@ -100,12 +99,12 @@ export const assessmentRoutes = new Elysia({ prefix: "/assessments" })
             grades: t.Array(GradeInputSchema)
         })
     })
-    .delete("/:id", async ({ params: { id }, error }) => {
+    .delete("/:id", async ({ params: { id } }) => {
         try {
             await prisma.assessment.delete({ where: { id } });
             return { success: true };
         } catch (e) {
-            return error(500, "Failed to delete assessment");
+            throw new Error("Failed to delete assessment");
         }
     }, {
         params: t.Object({ id: t.String() })

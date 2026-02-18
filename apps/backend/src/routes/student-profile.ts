@@ -17,9 +17,6 @@ export const studentProfileRoutes = new Elysia({ prefix: "/student-profiles" })
                 { user: { email: { contains: search, mode: 'insensitive' } } }
             ];
         }
-        if (classId) {
-            where.classId = classId === 'none' ? null : classId;
-        }
 
         const [profiles, total] = await Promise.all([
             prisma.studentProfile.findMany({
@@ -28,8 +25,14 @@ export const studentProfileRoutes = new Elysia({ prefix: "/student-profiles" })
                     user: {
                         select: { id: true, name: true, email: true, role: true }
                     },
-                    class: {
-                        select: { id: true, name: true, level: true }
+                    classHistory: {
+                        where: { status: "ACTIVE" },
+                        include: {
+                            class: {
+                                select: { id: true, name: true, level: true }
+                            }
+                        },
+                        take: 1
                     },
                     parents: {
                         include: {
@@ -79,10 +82,16 @@ export const studentProfileRoutes = new Elysia({ prefix: "/student-profiles" })
                 user: {
                     select: { id: true, name: true, email: true, role: true, createdAt: true }
                 },
-                class: {
+                classHistory: {
+                    where: { status: "ACTIVE" },
                     include: {
-                        academicYear: true
-                    }
+                        class: {
+                            include: {
+                                academicYear: true
+                            }
+                        }
+                    },
+                    take: 1
                 },
                 parents: {
                     include: {

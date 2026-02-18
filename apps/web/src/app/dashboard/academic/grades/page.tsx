@@ -6,7 +6,7 @@ import { fetcher } from "@/lib/fetcher";
 import { format } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
 import { toast } from "sonner";
-import { 
+import {
     Loader2, Plus, Calendar, BookOpen, User, Check, Trash, Eye, PenLine, ChevronRight
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -24,7 +24,7 @@ export default function GradesPage() {
     const [selectedSubjectId, setSelectedSubjectId] = useState("");
     const [isCreating, setIsCreating] = useState(false);
     const [selectedAssessment, setSelectedAssessment] = useState<any>(null);
-    
+
     const { data: classesData } = useSWR(`${API}/class-rooms`, fetcher);
     const classes = classesData?.data || classesData || [];
 
@@ -37,7 +37,7 @@ export default function GradesPage() {
     );
     const assessments = assessmentsData?.data || assessmentsData || [];
 
-    const filteredAssessments = selectedSubjectId 
+    const filteredAssessments = selectedSubjectId
         ? assessments.filter((a: any) => a.subjectId === selectedSubjectId)
         : assessments;
 
@@ -53,7 +53,7 @@ export default function GradesPage() {
     const students = classData?.students?.map((s: any) => s.student) || [];
 
     const { data: activeYear } = useSWR(`${API}/academic-years/active`, fetcher);
-    
+
     const [newAssessment, setNewAssessment] = useState({
         title: "",
         type: "FORMATIVE",
@@ -129,15 +129,15 @@ export default function GradesPage() {
     if (assessmentDetail && selectedAssessment && Object.keys(gradesInput).length === 0) {
         const existingGrades: Record<string, number> = {};
         const existingFeedback: Record<string, string> = {};
-        
+
         assessmentDetail.grades.forEach((g: any) => {
             existingGrades[g.studentId] = g.score;
             if (g.feedback) existingFeedback[g.studentId] = g.feedback;
         });
 
         if (Object.keys(existingGrades).length > 0) {
-             setGradesInput(existingGrades);
-             setFeedbackInput(existingFeedback);
+            setGradesInput(existingGrades);
+            setFeedbackInput(existingFeedback);
         }
     }
 
@@ -167,7 +167,7 @@ export default function GradesPage() {
             <main className="p-6 max-w-[1600px] mx-auto space-y-6">
                 {/* Filters */}
                 <div className="bg-white p-4 rounded-xl shadow-sm border border-[#ec5b13]/10 flex gap-4">
-                    <select 
+                    <select
                         className="px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-medium outline-none focus:ring-2 focus:ring-[#ec5b13]/20"
                         value={selectedClassId}
                         onChange={e => setSelectedClassId(e.target.value)}
@@ -177,8 +177,8 @@ export default function GradesPage() {
                             <option key={c.id} value={c.id}>{c.name}</option>
                         ))}
                     </select>
-                    
-                    <select 
+
+                    <select
                         className="px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-medium outline-none focus:ring-2 focus:ring-[#ec5b13]/20"
                         value={selectedSubjectId}
                         onChange={e => setSelectedSubjectId(e.target.value)}
@@ -189,7 +189,7 @@ export default function GradesPage() {
                         ))}
                     </select>
 
-                    <button 
+                    <button
                         onClick={() => setIsCreating(true)}
                         disabled={!selectedClassId || !selectedSubjectId}
                         className="ml-auto flex items-center gap-2 bg-[#ec5b13] text-white px-4 py-2 rounded-lg font-bold text-sm hover:bg-[#ec5b13]/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
@@ -206,21 +206,21 @@ export default function GradesPage() {
                         <form onSubmit={handleCreateAssessment} className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
                             <div className="col-span-2">
                                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Judul Penilaian</label>
-                                <input 
-                                    type="text" 
+                                <input
+                                    type="text"
                                     required
                                     placeholder="Contoh: UH 1 - Aljabar"
                                     className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm outline-none focus:border-[#ec5b13]"
                                     value={newAssessment.title}
-                                    onChange={e => setNewAssessment({...newAssessment, title: e.target.value})}
+                                    onChange={e => setNewAssessment({ ...newAssessment, title: e.target.value })}
                                 />
                             </div>
                             <div>
                                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Jenis</label>
-                                <select 
+                                <select
                                     className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm outline-none focus:border-[#ec5b13]"
                                     value={newAssessment.type}
-                                    onChange={e => setNewAssessment({...newAssessment, type: e.target.value})}
+                                    onChange={e => setNewAssessment({ ...newAssessment, type: e.target.value })}
                                 >
                                     {ASSESSMENT_TYPES.map(t => (
                                         <option key={t.value} value={t.value}>{t.label}</option>
@@ -229,23 +229,23 @@ export default function GradesPage() {
                             </div>
                             <div>
                                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Tanggal</label>
-                                <input 
-                                    type="date" 
+                                <input
+                                    type="date"
                                     required
                                     className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm outline-none focus:border-[#ec5b13]"
                                     value={newAssessment.date}
-                                    onChange={e => setNewAssessment({...newAssessment, date: e.target.value})}
+                                    onChange={e => setNewAssessment({ ...newAssessment, date: e.target.value })}
                                 />
                             </div>
                             <div className="flex gap-2">
-                                <button 
+                                <button
                                     type="button"
                                     onClick={() => setIsCreating(false)}
                                     className="px-4 py-2 border border-slate-200 rounded-lg text-slate-600 font-bold text-sm hover:bg-slate-50"
                                 >
                                     Batal
                                 </button>
-                                <button 
+                                <button
                                     type="submit"
                                     disabled={isSubmitting}
                                     className="px-4 py-2 bg-[#ec5b13] text-white rounded-lg font-bold text-sm hover:bg-[#ec5b13]/90 disabled:opacity-50"
@@ -268,7 +268,7 @@ export default function GradesPage() {
                             </div>
                         ) : (
                             filteredAssessments.map((assessment: any) => (
-                                <div 
+                                <div
                                     key={assessment.id}
                                     onClick={() => openGrading(assessment)}
                                     className={cn(
@@ -280,8 +280,8 @@ export default function GradesPage() {
                                         <span className={cn(
                                             "text-[10px] font-bold px-2 py-1 rounded",
                                             assessment.type === 'FORMATIVE' ? "bg-blue-100 text-blue-700" :
-                                            assessment.type === 'SUMMATIVE' ? "bg-purple-100 text-purple-700" :
-                                            "bg-amber-100 text-amber-700"
+                                                assessment.type === 'SUMMATIVE' ? "bg-purple-100 text-purple-700" :
+                                                    "bg-amber-100 text-amber-700"
                                         )}>
                                             {ASSESSMENT_TYPES.find(t => t.value === assessment.type)?.label}
                                         </span>
@@ -310,7 +310,7 @@ export default function GradesPage() {
                                         <h3 className="font-bold text-slate-900">Input Nilai: {selectedAssessment.title}</h3>
                                         <p className="text-xs text-slate-500">Kelas: {selectedAssessment.class?.name} • Mapel: {selectedAssessment.subject?.name}</p>
                                     </div>
-                                    <button 
+                                    <button
                                         onClick={handleSaveGrades}
                                         disabled={isSubmitting}
                                         className="flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-lg font-bold text-sm hover:bg-green-700 disabled:opacity-50 transition-all"
@@ -319,7 +319,7 @@ export default function GradesPage() {
                                         Simpan Nilai
                                     </button>
                                 </div>
-                                
+
                                 <div className="overflow-x-auto">
                                     <table className="w-full text-sm text-left">
                                         <thead className="bg-slate-50 text-slate-600 font-medium border-b border-slate-200">
@@ -336,8 +336,8 @@ export default function GradesPage() {
                                                     <td className="px-6 py-3 text-slate-400 text-xs">{index + 1}</td>
                                                     <td className="px-6 py-3 font-medium text-slate-900">{student.fullName}</td>
                                                     <td className="px-6 py-3">
-                                                        <input 
-                                                            type="number" 
+                                                        <input
+                                                            type="number"
                                                             min="0"
                                                             max="100"
                                                             className="w-full px-3 py-1.5 border border-slate-300 rounded focus:border-[#ec5b13] focus:ring-1 focus:ring-[#ec5b13] outline-none text-center font-mono font-bold"
@@ -350,8 +350,8 @@ export default function GradesPage() {
                                                         />
                                                     </td>
                                                     <td className="px-6 py-3">
-                                                        <input 
-                                                            type="text" 
+                                                        <input
+                                                            type="text"
                                                             className="w-full px-3 py-1.5 border border-slate-300 rounded focus:border-[#ec5b13] focus:ring-1 focus:ring-[#ec5b13] outline-none text-xs"
                                                             value={feedbackInput[student.id] || ""}
                                                             onChange={(e) => setFeedbackInput({
@@ -380,7 +380,7 @@ export default function GradesPage() {
                         )}
                     </div>
                 </div>
-            </div>
+            </main>
         </div>
     );
 }

@@ -16,24 +16,24 @@ export const academicYearRoutes = new Elysia({ prefix: "/academic-years" })
             orderBy: { startDate: "desc" },
         });
     })
-    .get("/active", async ({ error }) => {
+    .get("/active", async () => {
         const active = await prisma.academicYear.findFirst({
             where: { isActive: true },
         });
-        if (!active) return error(404, { message: "No active academic year found" });
+        if (!active) throw new Error("No active academic year found");
         return active;
     })
-    .get("/:id", async ({ params: { id }, error }) => {
+    .get("/:id", async ({ params: { id } }) => {
         const data = await prisma.academicYear.findUnique({
             where: { id },
             include: { classes: true },
         });
-        if (!data) return error(404, { message: "Academic Year not found" });
+        if (!data) throw new Error("Academic Year not found");
         return data;
     }, {
         params: t.Object({ id: t.String() }),
     })
-    .post("/", async ({ body, error }) => {
+    .post("/", async ({ body }) => {
         const { name, semester, startDate, endDate, isActive } = body;
 
         try {
@@ -56,12 +56,12 @@ export const academicYearRoutes = new Elysia({ prefix: "/academic-years" })
                 });
             });
         } catch (e) {
-            return error(500, { message: "Failed to create academic year", details: e });
+            throw new Error("Failed to create academic year");
         }
     }, {
         body: AcademicYearSchema,
     })
-    .put("/:id", async ({ params: { id }, body, error }) => {
+    .put("/:id", async ({ params: { id }, body }) => {
         const { name, semester, startDate, endDate, isActive } = body;
 
         try {
@@ -85,43 +85,41 @@ export const academicYearRoutes = new Elysia({ prefix: "/academic-years" })
                 });
             });
         } catch (e) {
-            return error(500, { message: "Failed to update academic year", details: e });
+            throw new Error("Failed to update academic year");
         }
     }, {
         params: t.Object({ id: t.String() }),
         body: AcademicYearSchema,
     })
-    .patch("/:id/active", async ({ params: { id }, error }) => {
+    .patch("/:id/active", async ({ params: { id } }) => {
         const exists = await prisma.academicYear.findUnique({ where: { id } });
-        if (!exists) return error(404, { message: "Academic Year not found" });
+        if (!exists) throw new Error("Academic Year not found");
 
         try {
             return await prisma.$transaction(async (tx) => {
-                // Deactivate all others
                 await tx.academicYear.updateMany({
                     where: { id: { not: id } },
                     data: { isActive: false },
                 });
 
-                // Activate this one
                 return await tx.academicYear.update({
                     where: { id },
                     data: { isActive: true },
                 });
             });
         } catch (e) {
-            return error(500, { message: "Failed to activate academic year", details: e });
+            throw new Error("Failed to activate academic year");
         }
     }, {
         params: t.Object({ id: t.String() }),
     })
-    .delete("/:id", async ({ params: { id }, error }) => {
+    .delete("/:id", async ({ params: { id } }) => {
         try {
             return await prisma.academicYear.delete({
                 where: { id },
             });
         } catch (e) {
-            return error(500, { message: "Failed to delete academic year", details: e });
+            throw new Error("Failed to delete academic year");
         }
     }, {
         params: t.Object({ id: t.String() }),

@@ -63,13 +63,13 @@ export const attendanceRoutes = new Elysia({ prefix: "/attendances" })
     })
     
     // Bulk Attendance (Satu Kelas sekaligus)
-    .post("/bulk", async ({ body, error }) => {
+    .post("/bulk", async ({ body }) => {
         const { classId, date, records } = body;
         const recordDate = new Date(date); // Ensure consistent date
 
         // 1. Validate Class exists
         const classRoom = await prisma.classRoom.findUnique({ where: { id: classId } });
-        if (!classRoom) return error(404, { message: "Class not found" });
+        if (!classRoom) throw new Error("Class not found");
 
         // 2. Process records inside transaction
         try {
@@ -101,7 +101,7 @@ export const attendanceRoutes = new Elysia({ prefix: "/attendances" })
             
             return { success: true, count: results.length };
         } catch (e) {
-            return error(500, { message: "Failed to record attendance", details: e });
+            throw new Error("Failed to record attendance");
         }
     }, {
         body: t.Object({

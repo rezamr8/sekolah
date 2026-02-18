@@ -27,7 +27,7 @@ export const classRoomRoutes = new Elysia({ prefix: "/class-rooms" })
                     academicYear: true,
                     teacher: true,
                     _count: {
-                        select: { students: true }, // Count active students via relation
+                        select: { students: true },
                     },
                 },
                 orderBy: { name: "asc" },
@@ -54,33 +54,32 @@ export const classRoomRoutes = new Elysia({ prefix: "/class-rooms" })
             level: t.Optional(t.String()),
         }),
     })
-    .get("/:id", async ({ params: { id }, error }) => {
+    .get("/:id", async ({ params: { id } }) => {
         const data = await prisma.classRoom.findUnique({
             where: { id },
             include: {
                 academicYear: true,
                 teacher: true,
                 students: {
-                    where: { status: "ACTIVE" }, // Only active students
+                    where: { status: "ACTIVE" },
                     include: {
-                        student: true // Include student profile details
+                        student: true
                     }
                 },
             },
         });
-        if (!data) return error(404, { message: "Class Room not found" });
+        if (!data) throw new Error("Class Room not found");
         return data;
     }, {
         params: t.Object({ id: t.String() }),
     })
-    .post("/", async ({ body, error }) => {
+    .post("/", async ({ body }) => {
         const { name, level, curriculum, academicYearId, teacherId } = body;
         
-        // Verify academic year exists
         const academicYear = await prisma.academicYear.findUnique({
             where: { id: academicYearId },
         });
-        if (!academicYear) return error(400, { message: "Tahun ajaran tidak ditemukan" });
+        if (!academicYear) throw new Error("Tahun ajaran tidak ditemukan");
         
         try {
             return await prisma.classRoom.create({
@@ -93,12 +92,12 @@ export const classRoomRoutes = new Elysia({ prefix: "/class-rooms" })
                 },
             });
         } catch (e) {
-            return error(500, { message: "Failed to create class", details: e });
+            throw new Error("Failed to create class");
         }
     }, {
         body: ClassRoomSchema,
     })
-    .put("/:id", async ({ params: { id }, body, error }) => {
+    .put("/:id", async ({ params: { id }, body }) => {
         try {
             return await prisma.classRoom.update({
                 where: { id },
@@ -111,43 +110,36 @@ export const classRoomRoutes = new Elysia({ prefix: "/class-rooms" })
                 },
             });
         } catch (e) {
-            return error(500, { message: "Failed to update class", details: e });
+            throw new Error("Failed to update class");
         }
     }, {
         params: t.Object({ id: t.String() }),
         body: t.Partial(ClassRoomSchema),
     })
-    .delete("/:id", async ({ params: { id }, error }) => {
-        // Check if class has students
+    .delete("/:id", async ({ params: { id } }) => {
         const hasStudents = await prisma.studentClass.count({
             where: { classId: id }
         });
         
         if (hasStudents > 0) {
-            return error(400, { message: "Cannot delete class with students. Empty the class first." });
+            throw new Error("Cannot delete class with students. Empty the class first.");
         }
 
         try {
             return await prisma.classRoom.delete({ where: { id } });
         } catch (e) {
-            return error(500, { message: "Failed to delete class", details: e });
+            throw new Error("Failed to delete class");
         }
     }, {
         params: t.Object({ id: t.String() }),
     })
     
-    // --- Member Management (Rombel) ---
-
-    // Add students to class
-    .post("/:id/enroll", async ({ params: { id }, body, error }) => {
+    .post("/:id/enroll", async ({ params: { id }, body }) => {
         const { studentIds } = body;
         
-        // 1. Get Class Info
         const classRoom = await prisma.classRoom.findUnique({ where: { id } });
-        if (!classRoom) return error(404, { message: "Class not found" });
-        
-        // 2. Check if students are already enrolled in ANY class for THIS Academic Year
-        // Logic: Find active enrollments for these students in classes that share the same academicYearId
+        if (!classRoom) throw new Error("Class not found");
+
         const existingEnrollments = await prisma.studentClass.findMany({
             where: {
                 studentId: { in: studentIds },
@@ -161,15 +153,10 @@ export const classRoomRoutes = new Elysia({ prefix: "/class-rooms" })
 
         if (existingEnrollments.length > 0) {
             const conflictNames = existingEnrollments.map(e => `${e.student.fullName} (in ${e.class.name})`).join(", ");
-            return error(400, { 
-                message: `Beberapa siswa sudah terdaftar di kelas lain pada tahun ajaran ini: ${conflictNames}`,
-                conflicts: existingEnrollments
-            });
+            throw new Error(`Beberapa siswa sudah terdaftar di kelas lain pada tahun ajaran ini: ${conflictNames}`);
         }
         
-        // 3. Enroll Students
         try {
-            // Using transaction to ensure all or nothing
             const result = await prisma.$transaction(
                 studentIds.map(studentId => 
                     prisma.studentClass.create({
@@ -183,15 +170,14 @@ export const classRoomRoutes = new Elysia({ prefix: "/class-rooms" })
             );
             return { success: true, enrolled: result.length };
         } catch (e) {
-            return error(500, { message: "Failed to enroll students", details: e });
+            throw new Error("Failed to enroll students");
         }
     }, {
         params: t.Object({ id: t.String() }),
         body: t.Object({ studentIds: t.Array(t.String()) }),
     })
 
-    // Remove student from class (Soft delete / status change)
-    .delete("/:id/students/:studentId", async ({ params: { id, studentId }, query, error }) => {
+    .delete("/:id/students/:studentId", async ({ params: { id, studentId }, query }) => {
         const { permanent } = query;
 
         try {
@@ -202,24 +188,22 @@ export const classRoomRoutes = new Elysia({ prefix: "/class-rooms" })
             } else {
                 await prisma.studentClass.updateMany({
                     where: { classId: id, studentId },
-                    data: { status: "DROPPED" } // Mark as dropped instead of deleting history
+                    data: { status: "DROPPED" }
                 });
             }
             return { success: true };
         } catch (e) {
-            return error(500, { message: "Failed to remove student", details: e });
+            throw new Error("Failed to remove student");
         }
     }, {
         params: t.Object({ id: t.String(), studentId: t.String() }),
         query: t.Object({ permanent: t.Optional(t.String()) })
     })
 
-    // Get available students (Not enrolled in any class for specific Academic Year)
     .get("/available-students", async ({ query }) => {
         const { academicYearId, search } = query;
         if (!academicYearId) return [];
 
-        // Find students who HAVE active enrollment in this academic year
         const enrolledStudentIds = await prisma.studentClass.findMany({
             where: {
                 status: "ACTIVE",
@@ -228,7 +212,6 @@ export const classRoomRoutes = new Elysia({ prefix: "/class-rooms" })
             select: { studentId: true }
         }).then(res => res.map(r => r.studentId));
 
-        // Find students NOT in that list
         const students = await prisma.studentProfile.findMany({
             where: {
                 id: { notIn: enrolledStudentIds },
