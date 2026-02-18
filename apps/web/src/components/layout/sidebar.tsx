@@ -21,7 +21,10 @@ export function Sidebar() {
   const router = useRouter();
   const { data: session } = authClient.useSession();
   
-  const userRole = (session?.user?.role as string) || "ADMIN";
+  console.log("Session:", session);
+  console.log("User role:", session?.user?.role);
+  
+  const userRole = (session?.user?.role as string) || "TEACHER";
   const roleLabel = ROLE_LABELS[userRole] || "User";
 
   const filteredNav = dashboardNav.filter((item) => {
