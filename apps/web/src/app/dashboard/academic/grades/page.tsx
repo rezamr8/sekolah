@@ -142,7 +142,7 @@ export default function GradesPage() {
     }
 
     return (
-        <div className="min-h-screen bg-[#f8f6f6] font-display text-slate-800 p-6">
+        <div className="font-display text-slate-800">
             <div className="max-w-7xl mx-auto">
                 <div className="flex justify-between items-center mb-6">
                     <div>

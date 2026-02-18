@@ -54,30 +54,30 @@ export default function CreateJournalPage() {
   };
 
   if (isLoading) {
-    return <div className="p-8 text-center">Loading info jadwal...</div>;
+    return <div className="p-8 text-center text-slate-500 font-display">Loading info jadwal...</div>;
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6 font-sans">
-      <div className="max-w-2xl mx-auto">
+    <div className="font-display">
+      <div className="max-w-3xl mx-auto">
         
-        <Link href="/dashboard/academic/journals" className="inline-flex items-center text-gray-500 hover:text-gray-900 mb-6 transition-colors">
+        <Link href="/dashboard/academic/journals" className="inline-flex items-center text-slate-500 hover:text-slate-900 mb-6 transition-colors font-medium text-sm">
           <ArrowLeft className="w-4 h-4 mr-2" />
-          Kembali
+          Kembali ke Jurnal
         </Link>
 
-        <div className="bg-white rounded-xl shadow-sm border overflow-hidden">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
           {/* Header Info */}
-          <div className="bg-blue-600 p-6 text-white">
+          <div className="bg-[#ec5b13] p-6 text-white">
             <h1 className="text-xl font-bold mb-1">Input Jurnal Mengajar</h1>
-            <div className="flex flex-wrap gap-4 text-blue-100 text-sm mt-2">
-              <span className="bg-blue-500/50 px-2 py-1 rounded">
+            <div className="flex flex-wrap gap-4 text-orange-100 text-sm mt-2">
+              <span className="bg-white/20 px-2 py-1 rounded font-medium">
                 {schedule?.subject?.name}
               </span>
-              <span className="bg-blue-500/50 px-2 py-1 rounded">
+              <span className="bg-white/20 px-2 py-1 rounded font-medium">
                 Kelas {schedule?.class?.name}
               </span>
-              <span className="bg-blue-500/50 px-2 py-1 rounded">
+              <span className="bg-white/20 px-2 py-1 rounded font-medium">
                 {schedule?.startTime} - {schedule?.endTime}
               </span>
             </div>
@@ -87,7 +87,7 @@ export default function CreateJournalPage() {
           <form onSubmit={handleSubmit} className="p-6 space-y-6">
             
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-bold text-slate-700 mb-2">
                 Topik / Materi Pembelajaran <span className="text-red-500">*</span>
               </label>
               <input
@@ -95,13 +95,13 @@ export default function CreateJournalPage() {
                 value={formData.topic}
                 onChange={(e) => setFormData({...formData, topic: e.target.value})}
                 placeholder="Contoh: Aljabar Linear - Pertemuan 1"
-                className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                className="w-full px-4 py-2.5 rounded-lg border border-slate-200 focus:ring-2 focus:ring-[#ec5b13]/20 focus:border-[#ec5b13] outline-none transition-all text-slate-800"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-bold text-slate-700 mb-2">
                 Catatan / Kendala (Opsional)
               </label>
               <textarea
@@ -109,34 +109,34 @@ export default function CreateJournalPage() {
                 onChange={(e) => setFormData({...formData, notes: e.target.value})}
                 placeholder="Catatan khusus mengenai siswa atau kendala teknis..."
                 rows={4}
-                className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all resize-none"
+                className="w-full px-4 py-2.5 rounded-lg border border-slate-200 focus:ring-2 focus:ring-[#ec5b13]/20 focus:border-[#ec5b13] outline-none transition-all resize-none text-slate-800"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-bold text-slate-700 mb-2">
                 Bukti Foto Kegiatan
               </label>
               <div className="flex gap-2">
                 <div className="relative flex-1">
-                  <Camera className="absolute left-3 top-2.5 w-5 h-5 text-gray-400" />
+                  <Camera className="absolute left-3 top-3 w-5 h-5 text-slate-400" />
                   <input
                     type="text"
                     value={formData.evidence}
                     onChange={(e) => setFormData({...formData, evidence: e.target.value})}
                     placeholder="https://..."
-                    className="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-200 focus:ring-2 focus:ring-[#ec5b13]/20 focus:border-[#ec5b13] outline-none transition-all text-slate-800"
                   />
                 </div>
               </div>
-              <p className="text-xs text-gray-500 mt-1">Masukkan URL gambar (fitur upload segera hadir).</p>
+              <p className="text-xs text-slate-500 mt-1">Masukkan URL gambar (fitur upload segera hadir).</p>
             </div>
 
-            <div className="pt-4 border-t">
+            <div className="pt-6 border-t border-slate-100">
               <button
                 type="submit"
                 disabled={mutation.isPending}
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                className="w-full bg-[#ec5b13] hover:bg-[#d64e0c] text-white font-bold py-3 rounded-lg transition-colors flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed shadow-lg shadow-orange-900/10"
               >
                 {mutation.isPending ? (
                   "Menyimpan..."
