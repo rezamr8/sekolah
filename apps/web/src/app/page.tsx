@@ -1,142 +1,125 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { api } from "@/lib/api";
-import Link from "next/link";
-import { BookOpen, Calendar, Users, GraduationCap, School, ClipboardList } from "lucide-react";
+import { authClient } from "@/lib/auth-client";
+import { WelcomeHeader } from "@/components/ui/welcome-header";
 
-export default function Dashboard() {
-  const { data: academicYear, isLoading } = useQuery({
-    queryKey: ["academic-year-active"],
-    queryFn: async () => {
-      try {
-        const res = await api.get("/academic-years/active");
-        return res.data;
-      } catch (e) {
-        return null; // Handle error gracefully
-      }
-    },
-  });
+export default function DashboardPage() {
+    const { data: session } = authClient.useSession();
 
-  return (
-    <div className="min-h-screen bg-gray-50 p-8 font-sans">
-      <div className="max-w-5xl mx-auto space-y-8">
-        
-        {/* Header Section */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center bg-white p-6 rounded-xl shadow-sm border gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">Sistem Informasi Sekolah</h1>
-            <p className="text-gray-500">Dashboard Manajemen Terpadu</p>
-          </div>
-          <div className="text-right flex flex-col items-end">
-            <p className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Tahun Ajaran Aktif</p>
-            {isLoading ? (
-              <div className="h-6 w-32 bg-gray-200 animate-pulse rounded"></div>
-            ) : academicYear ? (
-              <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-emerald-100 text-emerald-800 border border-emerald-200">
-                {academicYear.name} ({academicYear.semester === 'ODD' ? 'Ganjil' : 'Genap'})
-              </span>
-            ) : (
-              <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800 border border-red-200">
-                Belum diatur
-              </span>
-            )}
-          </div>
-        </div>
+    const stats = [
+        { label: "Total Students", value: "1,240", change: "+12%", color: "bg-blue-50 text-blue-700" },
+        { label: "Total Teachers", value: "85", change: "+2", color: "bg-purple-50 text-purple-700" },
+        { label: "Active Classes", value: "42", change: "Stable", color: "bg-yellow-50 text-yellow-700" },
+        { label: "Monthly Revenue", value: "$52,000", change: "+5%", color: "bg-emerald-50 text-emerald-700" },
+    ];
 
-        {/* Menu Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          
-          {/* Guru Section */}
-          <div className="col-span-full">
-            <h2 className="text-lg font-semibold text-gray-700 mb-4 flex items-center gap-2 border-b pb-2">
-              <BookOpen className="w-5 h-5 text-blue-600" />
-              Menu Guru
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <MenuCard 
-                href="/journals"
-                title="Jurnal Mengajar"
-                description="Isi catatan harian KBM sesuai jadwal."
-                icon={<BookOpen className="w-6 h-6 text-blue-600" />}
-                color="blue"
-              />
-              <MenuCard 
-                href="/attendance"
-                title="Absensi Siswa"
-                description="Rekap kehadiran siswa di kelas."
-                icon={<Users className="w-6 h-6 text-indigo-600" />}
-                color="indigo"
-              />
-              <MenuCard 
-                href="/schedules"
-                title="Jadwal Saya"
-                description="Lihat jadwal mengajar mingguan."
-                icon={<Calendar className="w-6 h-6 text-purple-600" />}
-                color="purple"
-              />
+    return (
+        <div className="flex flex-col h-full bg-[#f8f6f6] min-h-screen font-display -m-6 lg:-m-8">
+            <div className="flex-1 p-8 space-y-6">
+                {/* Welcome Banner */}
+                <WelcomeHeader
+                    title="Welcome Back"
+                    userName={session?.user?.name || 'Administrator'}
+                    description="This is your school governance dashboard. Track student performance, manage classes, and oversee daily operations from here."
+                />
+
+                {/* Stats Grid */}
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+                    {stats.map((stat) => (
+                        <div key={stat.label} className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm hover:shadow-md transition-shadow">
+                            <div className="flex items-start justify-between">
+                                <div>
+                                    <p className="text-sm font-medium text-gray-500">{stat.label}</p>
+                                    <h3 className="mt-2 text-2xl font-bold text-gray-900">{stat.value}</h3>
+                                </div>
+                                <div className={`rounded-lg px-2 py-1 text-xs font-semibold ${stat.color}`}>
+                                    {stat.change}
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+                    {/* Recent Activities */}
+                    <div className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm lg:col-span-2">
+                        <div className="mb-4 flex items-center justify-between">
+                            <h3 className="text-lg font-bold text-gray-900">Recent Activities</h3>
+                            <button className="text-sm text-emerald-600 hover:text-emerald-700 font-medium">View All</button>
+                        </div>
+                        <div className="space-y-6">
+                            <div className="flex gap-4">
+                                <div className="h-10 w-10 flex-shrink-0 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM4 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 0110.374 21c-2.331 0-4.512-.645-6.374-1.766z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p className="text-sm font-medium text-gray-900">New student "Jane Doe" enrolled</p>
+                                    <p className="text-xs text-gray-500">Registration completed for Grade 9-A • 2 mins ago</p>
+                                </div>
+                            </div>
+                            <div className="flex gap-4">
+                                <div className="h-10 w-10 flex-shrink-0 rounded-full bg-green-100 flex items-center justify-center text-green-600">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p className="text-sm font-medium text-gray-900">Grade 10 Attendance finalized</p>
+                                    <p className="text-xs text-gray-500">Submitted by Mrs. H. Williams • 1 hour ago</p>
+                                </div>
+                            </div>
+                            <div className="flex gap-4">
+                                <div className="h-10 w-10 flex-shrink-0 rounded-full bg-orange-100 flex items-center justify-center text-orange-600">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p className="text-sm font-medium text-gray-900">Teacher "John Smith" requested leave</p>
+                                    <p className="text-xs text-gray-500">Pending approval for Oct 15 - Oct 17 • 3 hours ago</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Academic Status */}
+                    <div className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
+                        <div className="mb-4">
+                            <h3 className="text-lg font-bold text-gray-900">Academic Status</h3>
+                        </div>
+                        <div className="flex flex-col items-center justify-center py-6">
+                            <div className="relative h-32 w-32">
+                                <div className="absolute inset-0 flex items-center justify-center flex-col">
+                                    <span className="text-3xl font-bold text-emerald-600">A+</span>
+                                    <span className="text-xs text-gray-500">Overall</span>
+                                </div>
+                                <svg className="h-full w-full -rotate-90 transform" viewBox="0 0 36 36">
+                                    <path
+                                        className="text-gray-100"
+                                        d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="3"
+                                    />
+                                    <path
+                                        className="text-emerald-500"
+                                        strokeDasharray="88, 100"
+                                        d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="3"
+                                    />
+                                </svg>
+                            </div>
+                            <p className="mt-4 text-center text-sm text-gray-600">
+                                88% of curriculum goals achieved for the semester.
+                            </p>
+                        </div>
+                    </div>
+                </div>
             </div>
-          </div>
-
-          {/* Admin Section */}
-          <div className="col-span-full mt-4">
-            <h2 className="text-lg font-semibold text-gray-700 mb-4 flex items-center gap-2 border-b pb-2">
-              <School className="w-5 h-5 text-orange-600" />
-              Menu Admin
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <MenuCard 
-                href="/admin/academic-years"
-                title="Tahun Ajaran"
-                description="Atur periode akademik sekolah."
-                icon={<Calendar className="w-6 h-6 text-orange-600" />}
-                color="orange"
-              />
-              <MenuCard 
-                href="/admin/classes"
-                title="Manajemen Kelas"
-                description="Atur rombel dan wali kelas."
-                icon={<School className="w-6 h-6 text-emerald-600" />}
-                color="emerald"
-              />
-              <MenuCard 
-                href="/admin/students"
-                title="Data Siswa"
-                description="Database induk siswa (NISN)."
-                icon={<GraduationCap className="w-6 h-6 text-teal-600" />}
-                color="teal"
-              />
-            </div>
-          </div>
-
         </div>
-      </div>
-    </div>
-  );
-}
-
-function MenuCard({ href, title, description, icon, color }: { href: string, title: string, description: string, icon: React.ReactNode, color: string }) {
-  const colorClasses = {
-    blue: "group-hover:border-blue-200 group-hover:bg-blue-50",
-    indigo: "group-hover:border-indigo-200 group-hover:bg-indigo-50",
-    purple: "group-hover:border-purple-200 group-hover:bg-purple-50",
-    orange: "group-hover:border-orange-200 group-hover:bg-orange-50",
-    emerald: "group-hover:border-emerald-200 group-hover:bg-emerald-50",
-    teal: "group-hover:border-teal-200 group-hover:bg-teal-50",
-  }[color] || "group-hover:border-gray-200 group-hover:bg-gray-50";
-
-  return (
-    <Link 
-      href={href}
-      className={`block p-6 bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-all duration-200 group ${colorClasses}`}
-    >
-      <div className="flex items-start justify-between mb-4">
-        <div className="p-3 bg-gray-50 rounded-lg group-hover:bg-white group-hover:shadow-sm transition-all border border-transparent group-hover:border-gray-100">
-          {icon}
-        </div>
-      </div>
-      <h3 className="font-semibold text-gray-900 mb-1">{title}</h3>
-      <p className="text-sm text-gray-500 leading-relaxed">{description}</p>
-    </Link>
-  );
+    )
 }
