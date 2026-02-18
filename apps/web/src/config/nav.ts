@@ -16,6 +16,7 @@ import {
   ListTodo,
   GraduationCap,
   Briefcase,
+  History
 } from "lucide-react";
 
 export type NavItem = {
@@ -82,13 +83,18 @@ export const dashboardNav: NavItem[] = [
         icon: Calendar,
       },
       {
+        title: "Jurnal Mengajar",
+        href: "/dashboard/academic/journals",
+        icon: History,
+      },
+      {
         title: "Presensi / Absensi",
         href: "/dashboard/academic/attendance",
         icon: CheckSquare,
       },
       {
         title: "E-Rapor & Penilaian",
-        href: "/dashboard/academic/grading",
+        href: "/dashboard/academic/grades",
         icon: UserCheck,
       },
       {

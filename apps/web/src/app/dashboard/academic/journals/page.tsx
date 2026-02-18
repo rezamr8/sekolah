@@ -37,9 +37,6 @@ export default function JournalsPage() {
               {format(new Date(), "EEEE, d MMMM yyyy", { locale: idLocale })}
             </p>
           </div>
-          <Link href="/" className="text-sm text-blue-600 hover:underline">
-            &larr; Kembali ke Dashboard
-          </Link>
         </div>
 
         {/* Section: Jadwal Hari Ini */}
@@ -76,7 +73,7 @@ export default function JournalsPage() {
                   </div>
                   
                   <Link 
-                    href={`/journals/create/${schedule.id}`}
+                    href={`/dashboard/academic/journals/create/${schedule.id}`}
                     className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
                   >
                     <Plus className="w-4 h-4" />
