@@ -10,27 +10,26 @@ import { Calendar, Plus, History, Clock, ChevronRight, BookOpen, Search } from "
 export default function JournalsPage() {
   // Fetch Schedules for Today (Simulation: Fetch all monday schedules for now since seed is MONDAY)
   // In real app, we filter by current dayOfWeek
-  const { data: schedules, isLoading: loadingSchedules } = useQuery({
+  const { data: schedules = [], isLoading: loadingSchedules } = useQuery({
     queryKey: ["schedules-today"],
     queryFn: async () => {
-      const res = await api.get("/schedules"); // Need to filter by teacherId in real auth context
-      return res.data.data; // Assuming API returns { data: [] }
+      const res = await api.get("/schedules");
+      return res.data.data ?? [];
     },
   });
 
-  // Fetch Journal History
-  const { data: journals, isLoading: loadingJournals } = useQuery({
+  const { data: journals = [], isLoading: loadingJournals } = useQuery({
     queryKey: ["journals-history"],
     queryFn: async () => {
       const res = await api.get("/journals");
-      return res.data.data;
+      return res.data.data ?? [];
     },
   });
 
   return (
     <div className="min-h-screen bg-[#f8f6f6] font-display text-slate-800 -m-6 lg:-m-8">
       {/* Page Header - Matches Subjects Page Style */}
-      <nav className="relative bg-white border-b border-[#ec5b13]/10 px-6 py-4 flex items-center justify-between sticky top-0 z-10">
+      <nav className="relative bg-white border-b border-[#ec5b13]/10 px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-4">
           <div className="bg-[#ec5b13] p-2 rounded-lg shadow-lg shadow-orange-900/20">
             <History className="text-white w-6 h-6" />
@@ -65,7 +64,7 @@ export default function JournalsPage() {
                     <Clock className="w-5 h-5 text-[#ec5b13]" />
                     Jadwal Mengajar Hari Ini
                 </h2>
-                {schedules?.length > 0 && (
+                {schedules.length > 0 && (
                     <span className="bg-orange-100 text-[#ec5b13] text-xs font-bold px-2.5 py-0.5 rounded-full border border-orange-200">
                         {schedules.length} Kelas
                     </span>
@@ -78,7 +77,7 @@ export default function JournalsPage() {
                     <div key={i} className="h-32 bg-white animate-pulse rounded-xl border border-[#ec5b13]/5"></div>
                 ))}
                 </div>
-            ) : schedules?.length === 0 ? (
+            ) : schedules.length === 0 ? (
                 <div className="p-12 text-center bg-white rounded-xl border border-dashed border-slate-300">
                     <Calendar className="w-12 h-12 text-slate-300 mx-auto mb-3" />
                     <p className="text-slate-500 font-medium">Tidak ada jadwal mengajar hari ini.</p>
@@ -86,7 +85,7 @@ export default function JournalsPage() {
                 </div>
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {schedules?.map((schedule: any) => (
+                {schedules.map((schedule: any) => (
                     <div key={schedule.id} className="group bg-white p-5 rounded-xl border border-[#ec5b13]/10 shadow-sm hover:shadow-md hover:border-[#ec5b13]/30 transition-all flex flex-col relative overflow-hidden">
                         <div className="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-20 transition-opacity">
                             <BookOpen className="w-24 h-24 text-[#ec5b13] -mr-8 -mt-8 rotate-12" />
@@ -156,7 +155,7 @@ export default function JournalsPage() {
                         </tr>
                         </thead>
                         <tbody className="divide-y divide-[#ec5b13]/5">
-                        {journals?.map((journal: any) => (
+                        {journals.map((journal: any) => (
                             <tr key={journal.id} className="hover:bg-[#ec5b13]/5 transition-colors group">
                             <td className="px-6 py-4 text-slate-600 font-medium whitespace-nowrap">
                                 {format(new Date(journal.date), "dd MMM yyyy", { locale: idLocale })}
@@ -184,7 +183,7 @@ export default function JournalsPage() {
                             </td>
                             </tr>
                         ))}
-                        {journals?.length === 0 && (
+                        {journals.length === 0 && (
                             <tr>
                             <td colSpan={5} className="px-6 py-12 text-center text-slate-500">
                                 <div className="flex flex-col items-center justify-center gap-2 opacity-50">
@@ -199,7 +198,7 @@ export default function JournalsPage() {
                 </div>
                 {/* Pagination Placeholder */}
                 <div className="px-6 py-4 bg-[#f8f6f6] border-t border-[#ec5b13]/10 flex items-center justify-between">
-                    <p className="text-xs text-slate-500">Menampilkan {journals?.length || 0} data terakhir</p>
+                    <p className="text-xs text-slate-500">Menampilkan {journals.length} data terakhir</p>
                     <div className="flex gap-1">
                         <button disabled className="p-1 rounded text-slate-300 hover:bg-slate-200"><ChevronRight className="w-4 h-4 rotate-180" /></button>
                         <button disabled className="p-1 rounded text-slate-300 hover:bg-slate-200"><ChevronRight className="w-4 h-4" /></button>
