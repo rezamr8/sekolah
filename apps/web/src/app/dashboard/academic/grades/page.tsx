@@ -7,7 +7,7 @@ import { format } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
 import { toast } from "sonner";
 import { 
-    Loader2, Plus, Calendar, BookOpen, User, Check, Trash, Eye, PenLine
+    Loader2, Plus, Calendar, BookOpen, User, Check, Trash, Eye, PenLine, ChevronRight
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -142,17 +142,31 @@ export default function GradesPage() {
     }
 
     return (
-        <div className="font-display text-slate-800">
-            <div className="max-w-7xl mx-auto">
-                <div className="flex justify-between items-center mb-6">
+        <div className="min-h-screen bg-[#f8f6f6] font-display text-slate-800 -m-6 lg:-m-8">
+            {/* Page Header */}
+            <nav className="relative bg-white border-b border-[#ec5b13]/10 px-6 py-4 flex items-center justify-between sticky top-0 z-10">
+                <div className="flex items-center gap-4">
+                    <div className="bg-[#ec5b13] p-2 rounded-lg shadow-lg shadow-orange-900/20">
+                        <User className="text-white w-6 h-6" />
+                    </div>
                     <div>
-                        <h1 className="text-2xl font-bold text-slate-900">Input Nilai & E-Rapor</h1>
-                        <p className="text-slate-500 text-sm">Kelola nilai siswa per mata pelajaran</p>
+                        <nav aria-label="Breadcrumb" className="flex text-xs text-slate-500 mb-0.5">
+                            <ol className="flex items-center space-x-1">
+                                <li><a className="hover:text-[#ec5b13] transition-colors" href="#">Akademik</a></li>
+                                <li className="flex items-center gap-1">
+                                    <ChevronRight className="w-3 h-3" />
+                                    <span className="font-medium text-[#ec5b13]">E-Rapor & Penilaian</span>
+                                </li>
+                            </ol>
+                        </nav>
+                        <h1 className="text-xl font-bold tracking-tight text-slate-900 leading-none">Input Nilai & E-Rapor</h1>
                     </div>
                 </div>
+            </nav>
 
+            <main className="p-6 max-w-[1600px] mx-auto space-y-6">
                 {/* Filters */}
-                <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex gap-4 mb-6">
+                <div className="bg-white p-4 rounded-xl shadow-sm border border-[#ec5b13]/10 flex gap-4">
                     <select 
                         className="px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-medium outline-none focus:ring-2 focus:ring-[#ec5b13]/20"
                         value={selectedClassId}
