@@ -1,0 +1,67 @@
+# Dependencies
+node_modules/
+/node_modules/
+.pnp
+.pnp.js
+
+# Build
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+
+# Testing
+coverage/
+
+# Bun
+.bun/
+
+# Environment
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+bun-debug.log*
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Prisma
+apps/backend/prisma/migrations/
+apps/backend/prisma/*.db
+apps/backend/prisma/*.db-journal
+
+# Uploads
+apps/backend/public/uploads/
+
+# Cache
+.cache/
+
+# OpenCode
+.git/opencode
+
+# Turbopack
+apps/web/.next/turbopack/
+
+# Backend dev
+apps/backend/*.log
+apps/backend/frontend.log
