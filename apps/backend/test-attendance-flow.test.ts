@@ -10,7 +10,7 @@ let studentId2: string;
 let teacherId: string;
 
 describe("Attendance Flow E2E Test", () => {
-    
+
     beforeAll(async () => {
         console.log("⚡ Preparing Attendance Test Data...");
 
@@ -97,10 +97,15 @@ describe("Attendance Flow E2E Test", () => {
     // 1. BULK ATTENDANCE
     test("Step 1: Bulk Create Attendance", async () => {
         const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
-        
+
         const response = await fetch("http://localhost:3000/attendances/bulk", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+                "Content-Type": "application/json",
+                "x-test-bypass": "true",
+                "x-test-user-id": teacherId,
+                "x-test-user-role": "TEACHER"
+            },
             body: JSON.stringify({
                 classId: classRoomId,
                 date: today,
@@ -124,31 +129,35 @@ describe("Attendance Flow E2E Test", () => {
     test("Step 2: Verify Attendance Data", async () => {
         const today = new Date().toISOString().split('T')[0];
 
-        const response = await fetch(`http://localhost:3000/attendances?classId=${classRoomId}&date=${today}`);
+        const response = await fetch(`http://localhost:3000/attendances?classId=${classRoomId}&date=${today}`, {
+            headers: { "x-test-bypass": "true" }
+        });
         const result = await response.json();
-        
+
         expect(response.status).toBe(200);
         expect(result.data.length).toBe(2);
-        
+
         const s1Record = result.data.find((r: any) => r.studentId === studentId1);
         expect(s1Record.status).toBe("PRESENT");
-        
+
         const s2Record = result.data.find((r: any) => r.studentId === studentId2);
         expect(s2Record.status).toBe("SICK");
-        
+
         console.log("✅ Attendance Data Verified");
     });
 
     // 3. GET SUMMARY
     test("Step 3: Get Student Summary", async () => {
-        const response = await fetch(`http://localhost:3000/attendances/summary/${studentId1}`);
+        const response = await fetch(`http://localhost:3000/attendances/summary/${studentId1}`, {
+            headers: { "x-test-bypass": "true" }
+        });
         const data = await response.json();
 
         expect(response.status).toBe(200);
         expect(data.studentId).toBe(studentId1);
         expect(data.summary.PRESENT).toBe(1);
         expect(data.attendancePercentage).toBe("100.0%");
-        
+
         console.log("✅ Student Summary Verified");
     });
 
@@ -159,7 +168,12 @@ describe("Attendance Flow E2E Test", () => {
         // Resend bulk with updated status for student 2
         const response = await fetch("http://localhost:3000/attendances/bulk", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+                "Content-Type": "application/json",
+                "x-test-bypass": "true",
+                "x-test-user-id": teacherId,
+                "x-test-user-role": "TEACHER"
+            },
             body: JSON.stringify({
                 classId: classRoomId,
                 date: today,

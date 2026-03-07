@@ -4,7 +4,7 @@ import { authClient } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Loader2, Shield, GraduationCap, BookOpen, Users, LogIn } from "lucide-react";
+import { Loader2, Shield, GraduationCap, BookOpen, Users, LogIn, FileText, ArrowRight } from "lucide-react";
 
 export default function LoginPage() {
     const router = useRouter();
@@ -66,7 +66,7 @@ export default function LoginPage() {
     return (
         <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4 font-sans">
             <div className="max-w-4xl w-full grid grid-cols-1 lg:grid-cols-2 gap-8 bg-white rounded-2xl shadow-xl overflow-hidden min-h-[600px]">
-                
+
                 {/* Left Side: Branding */}
                 <div className="bg-emerald-900 p-12 text-white flex flex-col justify-between relative overflow-hidden">
                     <div className="relative z-10">
@@ -82,8 +82,18 @@ export default function LoginPage() {
                         <p className="text-emerald-100 text-lg leading-relaxed">
                             Kelola akademik, kesiswaan, dan administrasi dalam satu pintu. Efisien, transparan, dan terintegrasi.
                         </p>
+
+                        <div className="mt-8 relative z-10 w-full bg-white/10 rounded-xl p-6 border border-white/20 backdrop-blur-sm">
+                            <h3 className="text-xl font-bold mb-3">Pendaftaran Siswa Baru Terbuka!</h3>
+                            <p className="text-emerald-50 mb-4 text-sm">Bergabunglah dengan ribuan siswa pintar lainnya untuk pendidikan yang lebih baik di masa depan.</p>
+                            <button onClick={() => router.push('/ppdb')} className="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-white px-5 py-2.5 rounded-lg text-sm font-bold shadow-lg shadow-emerald-900/40 transition-all border border-emerald-400">
+                                <FileText className="w-5 h-5" />
+                                Form Pendaftaran PPDB
+                                <ArrowRight className="w-4 h-4 ml-2" />
+                            </button>
+                        </div>
                     </div>
-                    
+
                     <div className="relative z-10 text-sm text-emerald-300">
                         &copy; 2026 Sistem Informasi Sekolah.
                     </div>
@@ -118,7 +128,7 @@ export default function LoginPage() {
                                     </div>
                                     <p className="text-xs text-gray-600 font-mono mt-1">{user.email}</p>
                                 </div>
-                                
+
                                 {loading === user.email && (
                                     <div className="absolute inset-0 bg-white/60 backdrop-blur-[1px] flex items-center justify-center z-10">
                                         <Loader2 className="w-6 h-6 animate-spin text-gray-900" />

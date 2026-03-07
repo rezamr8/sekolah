@@ -12,13 +12,45 @@ const ClassRoomSchema = t.Object({
 
 export const classRoomRoutes = new Elysia({ prefix: "/class-rooms" })
     .get("/", async ({ query }) => {
-        const { page = "1", limit = "10", academicYearId, level } = query;
+        const { page = "1", limit = "10", academicYearId, level, teacherId, userId, date, activeYear } = query;
         const skip = (Number(page) - 1) * Number(limit);
-        
-        const whereClause = {
-            ...(academicYearId && { academicYearId }),
+
+        const whereClause: any = {
             ...(level && { level: Number(level) }),
         };
+
+        let actualTeacherId = teacherId;
+        if (userId && !actualTeacherId) {
+            const profile = await prisma.teacherProfile.findUnique({ where: { userId } });
+            if (profile) actualTeacherId = profile.id;
+        }
+
+        let currentActiveYear = null;
+        if (activeYear === "true" || actualTeacherId) {
+            currentActiveYear = await prisma.academicYear.findFirst({ where: { isActive: true } });
+        }
+
+        if (activeYear === "true" && !actualTeacherId) {
+            if (currentActiveYear) {
+                whereClause.academicYearId = currentActiveYear.id;
+            }
+        } else if (academicYearId) {
+            whereClause.academicYearId = academicYearId;
+        }
+
+        if (actualTeacherId) {
+            const targetDate = date ? new Date(date + "T12:00:00") : new Date();
+            const startOfDay = new Date(new Date(targetDate).setUTCHours(0, 0, 0, 0));
+            const endOfDay = new Date(new Date(targetDate).setUTCHours(23, 59, 59, 999));
+
+            const yearFilter = currentActiveYear ? { academicYearId: currentActiveYear.id } : {};
+
+            whereClause.OR = [
+                { teacherId: actualTeacherId, ...yearFilter }, // Homeroom in active year only
+                { schedules: { some: { teacherId: actualTeacherId, ...yearFilter } } },
+                { schedules: { some: { ...yearFilter, substituteAssignments: { some: { substituteTeacherId: actualTeacherId, absence: { date: { gte: startOfDay, lte: endOfDay } } } } } } }
+            ];
+        }
 
         const [classes, total] = await Promise.all([
             prisma.classRoom.findMany({
@@ -52,6 +84,10 @@ export const classRoomRoutes = new Elysia({ prefix: "/class-rooms" })
             limit: t.Optional(t.String()),
             academicYearId: t.Optional(t.String()),
             level: t.Optional(t.String()),
+            teacherId: t.Optional(t.String()),
+            userId: t.Optional(t.String()),
+            date: t.Optional(t.String()),
+            activeYear: t.Optional(t.String()),
         }),
     })
     .get("/:id", async ({ params: { id } }) => {
@@ -75,12 +111,12 @@ export const classRoomRoutes = new Elysia({ prefix: "/class-rooms" })
     })
     .post("/", async ({ body }) => {
         const { name, level, curriculum, academicYearId, teacherId } = body;
-        
+
         const academicYear = await prisma.academicYear.findUnique({
             where: { id: academicYearId },
         });
         if (!academicYear) throw new Error("Tahun ajaran tidak ditemukan");
-        
+
         try {
             return await prisma.classRoom.create({
                 data: {
@@ -120,7 +156,7 @@ export const classRoomRoutes = new Elysia({ prefix: "/class-rooms" })
         const hasStudents = await prisma.studentClass.count({
             where: { classId: id }
         });
-        
+
         if (hasStudents > 0) {
             throw new Error("Cannot delete class with students. Empty the class first.");
         }
@@ -133,10 +169,10 @@ export const classRoomRoutes = new Elysia({ prefix: "/class-rooms" })
     }, {
         params: t.Object({ id: t.String() }),
     })
-    
+
     .post("/:id/enroll", async ({ params: { id }, body }) => {
         const { studentIds } = body;
-        
+
         const classRoom = await prisma.classRoom.findUnique({ where: { id } });
         if (!classRoom) throw new Error("Class not found");
 
@@ -155,10 +191,10 @@ export const classRoomRoutes = new Elysia({ prefix: "/class-rooms" })
             const conflictNames = existingEnrollments.map(e => `${e.student.fullName} (in ${e.class.name})`).join(", ");
             throw new Error(`Beberapa siswa sudah terdaftar di kelas lain pada tahun ajaran ini: ${conflictNames}`);
         }
-        
+
         try {
             const result = await prisma.$transaction(
-                studentIds.map(studentId => 
+                studentIds.map(studentId =>
                     prisma.studentClass.create({
                         data: {
                             studentId,

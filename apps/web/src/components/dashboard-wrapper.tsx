@@ -45,8 +45,8 @@ export default function DashboardWrapper({
         <div className="flex h-screen bg-slate-50/50 text-slate-900 selection:bg-emerald-100 selection:text-emerald-900">
             <Sidebar />
 
-            <div className="flex flex-col flex-1 lg:pl-72 min-h-screen transition-all duration-300">
-                <header className="flex h-16 items-center justify-between border-b border-slate-200/60 bg-white/80 backdrop-blur-md px-6 lg:px-8 sticky top-0 z-40 transition-all">
+            <div className="flex flex-col flex-1 lg:pl-64 min-h-screen transition-all duration-300">
+                <header className="flex h-16 items-center justify-between border-b border-slate-200/60 bg-white/80 backdrop-blur-md px-6 lg:px-8 transition-all">
                     <div className="flex items-center gap-4">
                         <div className="flex flex-col">
                             <h1 className="text-sm font-bold text-slate-800 capitalize tracking-tight flex items-center gap-2">
@@ -56,7 +56,7 @@ export default function DashboardWrapper({
                             </h1>
                         </div>
                     </div>
-                    
+
                     <div className="flex items-center gap-3">
                         <div className="hidden md:flex items-center gap-2 px-3 py-1.5 bg-slate-100/50 hover:bg-slate-100 rounded-full border border-slate-200/60 transition-colors cursor-text text-sm text-slate-500 w-64">
                             <Search className="w-3.5 h-3.5" />

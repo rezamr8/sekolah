@@ -22,7 +22,7 @@ export const attendanceRoutes = new Elysia({ prefix: "/attendances" })
         const whereClause = {
             ...(classId && { classId }),
             ...(studentId && { studentId }),
-            ...(date && { 
+            ...(date && {
                 date: {
                     gte: new Date(date + "T00:00:00.000Z"),
                     lte: new Date(date + "T23:59:59.999Z")
@@ -61,7 +61,7 @@ export const attendanceRoutes = new Elysia({ prefix: "/attendances" })
             limit: t.Optional(t.String())
         })
     })
-    
+
     // Bulk Attendance (Satu Kelas sekaligus)
     .post("/bulk", async ({ body }) => {
         const { classId, date, records } = body;
@@ -74,7 +74,7 @@ export const attendanceRoutes = new Elysia({ prefix: "/attendances" })
         // 2. Process records inside transaction
         try {
             const results = await prisma.$transaction(
-                records.map(record => 
+                records.map(record =>
                     prisma.attendance.upsert({
                         where: {
                             studentId_date: {
@@ -98,7 +98,7 @@ export const attendanceRoutes = new Elysia({ prefix: "/attendances" })
                     })
                 )
             );
-            
+
             return { success: true, count: results.length };
         } catch (e) {
             throw new Error("Failed to record attendance");
@@ -114,7 +114,7 @@ export const attendanceRoutes = new Elysia({ prefix: "/attendances" })
     // Recap Summary per Student
     .get("/summary/:studentId", async ({ params: { studentId }, query }) => {
         const { month, year } = query;
-        
+
         // Filter by month/year if provided
         const dateFilter = {};
         if (month && year) {
@@ -160,5 +160,87 @@ export const attendanceRoutes = new Elysia({ prefix: "/attendances" })
         query: t.Object({
             month: t.Optional(t.String()),
             year: t.Optional(t.String())
+        })
+    })
+
+    // Class-wide summary report
+    .get("/class-summary/:classId", async ({ params: { classId }, query }) => {
+        const { startDate, endDate } = query;
+
+        const dateFilter: any = {};
+        if (startDate && endDate) {
+            dateFilter.gte = new Date(startDate + "T00:00:00.000Z");
+            dateFilter.lte = new Date(endDate + "T23:59:59.999Z");
+        }
+
+        const classRoom = await prisma.classRoom.findUnique({
+            where: { id: classId },
+            include: {
+                students: {
+                    where: { status: "ACTIVE" },
+                    include: { student: true }
+                }
+            }
+        });
+
+        if (!classRoom) throw new Error("Class not found");
+
+        const attendances = await prisma.attendance.findMany({
+            where: {
+                classId,
+                ...(startDate && endDate && { date: dateFilter })
+            }
+        });
+
+        // Calculate Overall Class Stats
+        const classStats: Record<string, number> = {
+            PRESENT: 0, SICK: 0, PERMISSION: 0, ABSENT: 0, LATE: 0
+        };
+
+        attendances.forEach(a => {
+            const statusKey = a.status as keyof typeof classStats;
+            if (classStats[statusKey] !== undefined) {
+                classStats[statusKey]++;
+            }
+        });
+
+        // Group by Student
+        const studentStats = classRoom.students.map(sc => {
+            const studentAttendances = attendances.filter(a => a.studentId === sc.studentId);
+            const stats = { PRESENT: 0, SICK: 0, PERMISSION: 0, ABSENT: 0, LATE: 0 };
+
+            studentAttendances.forEach(a => {
+                const statusKey = a.status as keyof typeof stats;
+                if (stats[statusKey] !== undefined) {
+                    stats[statusKey]++;
+                }
+            });
+
+            const totalDays = studentAttendances.length;
+            const present = stats.PRESENT;
+            const percentage = totalDays > 0 ? ((present / totalDays) * 100).toFixed(1) : "0";
+
+            return {
+                student: sc.student,
+                stats,
+                totalDays,
+                attendancePercentage: percentage
+            };
+        });
+
+        // Sort students by highest absences (ABSENT)
+        studentStats.sort((a, b) => b.stats.ABSENT - a.stats.ABSENT);
+
+        return {
+            classRoom: { id: classRoom.id, name: classRoom.name },
+            period: startDate && endDate ? `${startDate} to ${endDate}` : "All Time",
+            classStats,
+            studentReports: studentStats
+        };
+    }, {
+        params: t.Object({ classId: t.String() }),
+        query: t.Object({
+            startDate: t.Optional(t.String()),
+            endDate: t.Optional(t.String())
         })
     });

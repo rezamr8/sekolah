@@ -1,6 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -9,7 +6,352 @@ datasource db {
   provider = "postgresql"
 }
 
-// Enums
+model User {
+  id            String          @id @default(uuid())
+  name          String
+  email         String          @unique
+  emailVerified Boolean?        @default(false)
+  image         String?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  role          String?
+  parent        ParentProfile?
+  staff         StaffProfile?
+  student       StudentProfile?
+  teacher       TeacherProfile?
+  accounts      Account[]
+  sessions      Session[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime
+  updatedAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  userId                String
+  accountId             String
+  providerId            String
+  accessToken           String?
+  refreshToken          String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime
+  updatedAt             DateTime
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("account")
+}
+
+model Verification {
+  id         String    @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime?
+  updatedAt  DateTime?
+
+  @@map("verification")
+}
+
+model SchoolProfile {
+  id             String   @id @default(uuid())
+  name           String
+  npsn           String?
+  address        String?
+  postalCode     String?
+  phone          String?
+  email          String?
+  website        String?
+  logo           String?
+  headmasterName String?
+  headmasterNip  String?
+  signature      String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model StudentParent {
+  studentId    String
+  parentId     String
+  relationship String         @default("WALI")
+  parent       ParentProfile  @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  student      StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@id([studentId, parentId])
+  @@map("StudentParent")
+}
+
+model ParentProfile {
+  id         String          @id @default(uuid())
+  userId     String?         @unique
+  fullName   String
+  gender     Gender
+  phone      String?
+  occupation String?
+  address    String?
+  user       User?           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  students   StudentParent[]
+}
+
+model StudentProfile {
+  id           String          @id @default(uuid())
+  userId       String?         @unique
+  nisn         String?         @unique
+  nis          String?
+  fullName     String
+  gender       Gender
+  photo        String?
+  birthPlace   String?
+  birthDate    DateTime?
+  address      String?
+  religion     String?
+  attendances  Attendance[]
+  classHistory StudentClass[]
+  grades       StudentGrade[]
+  parents      StudentParent[]
+  user         User?           @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model TeacherProfile {
+  id                    String                 @id @default(uuid())
+  userId                String                 @unique
+  nip                   String?                @unique
+  nuptk                 String?                @unique
+  fullName              String
+  gender                Gender
+  phone                 String?
+  address               String?
+  employmentStatus      EmploymentStatus?      @default(HONORER)
+  lastEducation         String?
+  certification         Boolean                @default(false)
+  assessments           Assessment[]
+  homeroomClasses       ClassRoom[]
+  schedules             ClassSchedule[]
+  substituteAssignments SubstituteAssignment[]
+  taskAssignments       TaskAssignment[]
+  absences              TeacherAbsence[]
+  user                  User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  journals              TeachingJournal[]
+  subjects              Subject[]              @relation("SubjectToTeacherProfile")
+}
+
+model StaffProfile {
+  id               String            @id @default(uuid())
+  userId           String            @unique
+  fullName         String
+  gender           Gender
+  phone            String?
+  nip              String?           @unique
+  employmentStatus EmploymentStatus? @default(HONORER)
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AcademicYear {
+  id          String          @id @default(uuid())
+  name        String
+  semester    SemesterType
+  isActive    Boolean         @default(false)
+  startDate   DateTime
+  endDate     DateTime
+  assessments Assessment[]
+  classes     ClassRoom[]
+  schedules   ClassSchedule[]
+}
+
+model ClassRoom {
+  id              String           @id @default(uuid())
+  name            String
+  level           Int
+  curriculum      CurriculumType   @default(MERDEKA)
+  academicYearId  String
+  teacherId       String?
+  assessments     Assessment[]
+  academicYear    AcademicYear     @relation(fields: [academicYearId], references: [id])
+  teacher         TeacherProfile?  @relation(fields: [teacherId], references: [id])
+  schedules       ClassSchedule[]
+  students        StudentClass[]
+  taskAssignments TaskAssignment[]
+}
+
+model StudentClass {
+  id        String         @id @default(uuid())
+  studentId String
+  classId   String
+  status    String         @default("ACTIVE")
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  class     ClassRoom      @relation(fields: [classId], references: [id])
+  student   StudentProfile @relation(fields: [studentId], references: [id])
+
+  @@unique([studentId, classId])
+}
+
+model Subject {
+  id              String           @id @default(uuid())
+  code            String           @unique
+  name            String
+  description     String?
+  type            String?
+  assessments     Assessment[]
+  schedules       ClassSchedule[]
+  taskAssignments TaskAssignment[]
+  teachers        TeacherProfile[] @relation("SubjectToTeacherProfile")
+}
+
+model ClassSchedule {
+  id                    String                 @id @default(uuid())
+  dayOfWeek             String
+  startTime             String
+  endTime               String
+  subjectId             String
+  classId               String
+  teacherId             String
+  academicYearId        String
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  academicYear          AcademicYear           @relation(fields: [academicYearId], references: [id])
+  class                 ClassRoom              @relation(fields: [classId], references: [id])
+  subject               Subject                @relation(fields: [subjectId], references: [id])
+  teacher               TeacherProfile         @relation(fields: [teacherId], references: [id])
+  substituteAssignments SubstituteAssignment[]
+  journals              TeachingJournal[]
+}
+
+model TeachingJournal {
+  id         String         @id @default(uuid())
+  scheduleId String
+  teacherId  String
+  date       DateTime       @default(now())
+  topic      String
+  notes      String?
+  evidence   String?
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+  schedule   ClassSchedule  @relation(fields: [scheduleId], references: [id])
+  teacher    TeacherProfile @relation(fields: [teacherId], references: [id])
+}
+
+model Attendance {
+  id         String           @id @default(uuid())
+  studentId  String
+  classId    String
+  date       DateTime         @default(now())
+  status     AttendanceStatus
+  notes      String?
+  recordedBy String?
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+  student    StudentProfile   @relation(fields: [studentId], references: [id])
+
+  @@unique([studentId, date])
+}
+
+model Assessment {
+  id             String         @id @default(uuid())
+  title          String
+  type           AssessmentType
+  date           DateTime       @default(now())
+  subjectId      String
+  classId        String
+  teacherId      String
+  academicYearId String
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  academicYear   AcademicYear   @relation(fields: [academicYearId], references: [id])
+  class          ClassRoom      @relation(fields: [classId], references: [id])
+  subject        Subject        @relation(fields: [subjectId], references: [id])
+  teacher        TeacherProfile @relation(fields: [teacherId], references: [id])
+  grades         StudentGrade[]
+}
+
+model StudentGrade {
+  id           String         @id @default(uuid())
+  score        Float
+  feedback     String?
+  studentId    String
+  assessmentId String
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  assessment   Assessment     @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  student      StudentProfile @relation(fields: [studentId], references: [id])
+
+  @@unique([studentId, assessmentId])
+}
+
+model PPDBRegistration {
+  id                 String     @id @default(uuid())
+  registrationNumber String     @unique
+  studentName        String
+  studentNisn        String?
+  gender             String
+  birthPlace         String?
+  birthDate          DateTime?
+  address            String?
+  religion           String?
+  parentName         String?
+  parentPhone        String?
+  parentOccupation   String?
+  schoolOrigin       String?
+  graduationYear     Int?
+  status             PPDBStatus @default(PENDING)
+  notes              String?
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+}
+
+model TaskAssignment {
+  id          String         @id @default(uuid())
+  title       String
+  description String?
+  subjectId   String
+  classId     String
+  teacherId   String
+  dueDate     DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  class       ClassRoom      @relation(fields: [classId], references: [id])
+  subject     Subject        @relation(fields: [subjectId], references: [id])
+  teacher     TeacherProfile @relation(fields: [teacherId], references: [id])
+}
+
+model TeacherAbsence {
+  id                    String                 @id @default(uuid())
+  teacherId             String
+  date                  DateTime
+  notes                 String?
+  createdAt             DateTime               @default(now())
+  status                String                 @default("SICK")
+  substituteAssignments SubstituteAssignment[]
+  teacher               TeacherProfile         @relation(fields: [teacherId], references: [id])
+}
+
+model SubstituteAssignment {
+  id                  String         @id @default(uuid())
+  absenceId           String
+  scheduleId          String
+  substituteTeacherId String
+  absence             TeacherAbsence @relation(fields: [absenceId], references: [id], onDelete: Cascade)
+  schedule            ClassSchedule  @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  substituteTeacher   TeacherProfile @relation(fields: [substituteTeacherId], references: [id])
+
+  @@unique([absenceId, scheduleId])
+}
+
 enum Role {
   ADMIN
   TEACHER
@@ -31,8 +373,8 @@ enum SemesterType {
 enum EmploymentStatus {
   PNS
   PPPK
-  GTY // Guru Tetap Yayasan
-  GTT // Guru Tidak Tetap
+  GTY
+  GTT
   HONORER
 }
 
@@ -46,354 +388,19 @@ enum AttendanceStatus {
   PRESENT
   SICK
   PERMISSION
-  ABSENT // Alpha
+  ABSENT
   LATE
 }
 
-// 1. Auth & Users (Better Auth Compatible)
-model User {
-  id            String    @id @default(uuid())
-  name          String
-  email         String    @unique
-  emailVerified Boolean?  @default(false)
-  image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  role          String?   // ADMIN, TEACHER, STUDENT, PARENT, STAFF
-  
-  sessions      Session[]
-  accounts      Account[]
-
-  // Profile Relations
-  student       StudentProfile?
-  teacher       TeacherProfile?
-  parent        ParentProfile?
-  staff         StaffProfile?
-  
-  @@map("user")
-}
-
-model Session {
-  id        String   @id
-  userId    String
-  token     String
-  expiresAt DateTime
-  ipAddress String?
-  userAgent String?
-  createdAt DateTime
-  updatedAt DateTime
-
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([token])
-  @@map("session")
-}
-
-model Account {
-  id                    String    @id
-  userId                String
-  accountId             String
-  providerId            String
-  accessToken           String?
-  refreshToken          String?
-  accessTokenExpiresAt  DateTime?
-  refreshTokenExpiresAt DateTime?
-  scope                 String?
-  password              String?
-  createdAt             DateTime
-  updatedAt             DateTime
-
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@map("account")
-}
-
-model Verification {
-  id         String    @id
-  identifier String
-  value      String
-  expiresAt  DateTime
-  createdAt  DateTime?
-  updatedAt  DateTime?
-
-  @@map("verification")
-}
-
-// 2. School Identity (NEW)
-model SchoolProfile {
-  id              String   @id @default(uuid())
-  name            String
-  npsn            String?
-  address         String?
-  postalCode      String?
-  phone           String?
-  email           String?
-  website         String?
-  logo            String?
-  headmasterName  String?
-  headmasterNip   String?
-  signature       String?  // Digital signature URL
-  
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-}
-
-// 3. Profiles
-model StudentParent {
-  studentId    String
-  parentId     String
-  relationship String @default("WALI") // AYAH, IBU, WALI
-
-  student      StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  parent       ParentProfile  @relation(fields: [parentId], references: [id], onDelete: Cascade)
-
-  @@id([studentId, parentId])
-  @@map("StudentParent")
-}
-
-model ParentProfile {
-  id            String           @id @default(uuid())
-  userId        String           @unique
-  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
-  fullName      String
-  gender        Gender
-  phone         String?
-  occupation    String?
-  address       String?
-  
-  // Relations
-  students      StudentParent[]
-}
-
-model StudentProfile {
-  id          String           @id @default(uuid())
-  userId      String           @unique
-  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
-  nisn        String?          @unique
-  nis         String?          // Nomor Induk Sekolah
-  fullName    String
-  gender      Gender
-  photo       String?
-  birthPlace  String?
-  birthDate   DateTime?
-  address     String?
-  religion    String?
-  
-  // Relations
-  parents     StudentParent[]
-  classHistory StudentClass[] // NEW: History of classes (Rombel)
-  attendances  Attendance[]   // NEW
-  grades       StudentGrade[] // NEW
-}
-
-model TeacherProfile {
-  id          String   @id @default(uuid())
-  userId      String   @unique
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
-  nip         String?  @unique 
-  nuptk       String?  @unique // NEW
-  fullName    String
-  gender      Gender
-  phone       String?
-  address     String?
-  
-  // Professional Data
-  employmentStatus EmploymentStatus? @default(HONORER)
-  lastEducation    String? // S1, S2, etc.
-  certification    Boolean @default(false)
-  
-  // Relations
-  subjects        Subject[] 
-  homeroomClasses ClassRoom[] // Wali Kelas
-  schedules       ClassSchedule[]
-  journals        TeachingJournal[] // NEW
-  assessments     Assessment[]      // NEW
-}
-
-model StaffProfile {
-  id          String   @id @default(uuid())
-  userId      String   @unique
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  fullName    String
-  gender      Gender
-  phone       String?
-  
-  // Professional Data
-  nip              String? @unique
-  employmentStatus EmploymentStatus? @default(HONORER)
-}
-
-// 4. Academic Core
-model AcademicYear {
-  id        String       @id @default(uuid())
-  name      String       // e.g., "2023/2024"
-  semester  SemesterType // ODD or EVEN
-  isActive  Boolean      @default(false) 
-  startDate DateTime
-  endDate   DateTime
-  
-  classes   ClassRoom[]
-  schedules ClassSchedule[]
-  assessments Assessment[] // NEW
-}
-
-model ClassRoom {
-  id             String       @id @default(uuid())
-  name           String       // e.g., "X IPA 1"
-  level          Int          // 10, 11, 12
-  curriculum     CurriculumType @default(MERDEKA) // NEW
-  
-  academicYearId String
-  academicYear   AcademicYear @relation(fields: [academicYearId], references: [id])
-  
-  teacherId      String?      // Wali Kelas
-  teacher        TeacherProfile? @relation(fields: [teacherId], references: [id])
-  
-  students       StudentClass[] // NEW: Rombel anggota kelas
-  schedules      ClassSchedule[]
-  assessments    Assessment[]   // NEW
-}
-
-// NEW: Rombel / History Kelas Siswa
-model StudentClass {
-  id          String        @id @default(uuid())
-  studentId   String
-  student     StudentProfile @relation(fields: [studentId], references: [id])
-  
-  classId     String
-  class       ClassRoom      @relation(fields: [classId], references: [id])
-  
-  status      String        @default("ACTIVE") // ACTIVE, MOVED, DROPPED, GRADUATED, PROMOTED
-  
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
-
-  @@unique([studentId, classId]) // Siswa hanya bisa ada 1x di kelas yg sama
-}
-
-model Subject {
-  id          String   @id @default(uuid())
-  code        String   @unique 
-  name        String   
-  description String?
-  type        String?  // MUATAN_NASIONAL, MUATAN_LOKAL, PEMINATAN (K13) or UMUM, PILIHAN (Merdeka)
-  
-  teachers    TeacherProfile[]
-  schedules   ClassSchedule[]
-  assessments Assessment[]    // NEW
-}
-
-model ClassSchedule {
-  id             String         @id @default(uuid())
-  dayOfWeek      String         // MONDAY, TUESDAY
-  startTime      String         
-  endTime        String         
-  
-  subjectId      String
-  subject        Subject        @relation(fields: [subjectId], references: [id])
-  
-  classId        String
-  class          ClassRoom      @relation(fields: [classId], references: [id])
-  
-  teacherId      String
-  teacher        TeacherProfile @relation(fields: [teacherId], references: [id])
-  
-  academicYearId String
-  academicYear   AcademicYear   @relation(fields: [academicYearId], references: [id])
-
-  journals       TeachingJournal[] // NEW
-
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
-}
-
-// 5. Learning & Monitoring
-model TeachingJournal {
-  id          String   @id @default(uuid())
-  scheduleId  String
-  schedule    ClassSchedule @relation(fields: [scheduleId], references: [id])
-  
-  teacherId   String
-  teacher     TeacherProfile @relation(fields: [teacherId], references: [id])
-  
-  date        DateTime @default(now())
-  topic       String   // Materi yang diajarkan
-  notes       String?  // Catatan kejadian/kendala
-  
-  evidence    String?  // Foto kegiatan (URL)
-  
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-}
-
-model Attendance {
-  id          String   @id @default(uuid())
-  studentId   String
-  student     StudentProfile @relation(fields: [studentId], references: [id])
-  
-  classId     String
-  // Relation to ClassRoom removed to avoid circular/complex query, assumed from StudentClass or Schedule
-  
-  date        DateTime @default(now())
-  status      AttendanceStatus
-  notes       String?
-  
-  recordedBy  String?  // User ID who recorded (Teacher/Admin/System)
-  
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  @@unique([studentId, date]) // Satu siswa satu status per hari (untuk absensi harian)
-}
-
-// 6. E-Rapor & Grading
 enum AssessmentType {
-  FORMATIVE  // Tugas/UH (Formatif)
-  SUMMATIVE  // UTS/UAS (Sumatif)
-  PROJECT    // P5 / Keterampilan
+  FORMATIVE
+  SUMMATIVE
+  PROJECT
 }
 
-model Assessment {
-  id            String          @id @default(uuid())
-  title         String
-  type          AssessmentType
-  date          DateTime        @default(now())
-
-  subjectId     String
-  subject       Subject         @relation(fields: [subjectId], references: [id])
-
-  classId       String
-  class         ClassRoom       @relation(fields: [classId], references: [id])
-
-  teacherId     String
-  teacher       TeacherProfile  @relation(fields: [teacherId], references: [id])
-
-  academicYearId String
-  academicYear   AcademicYear   @relation(fields: [academicYearId], references: [id])
-
-  grades        StudentGrade[]
-
-  createdAt     DateTime        @default(now())
-  updatedAt     DateTime        @updatedAt
-}
-
-model StudentGrade {
-  id            String      @id @default(uuid())
-  score         Float       // 0-100
-  feedback      String?
-
-  studentId     String
-  student       StudentProfile @relation(fields: [studentId], references: [id])
-
-  assessmentId  String
-  assessment    Assessment  @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
-
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
-
-  @@unique([studentId, assessmentId])
+enum PPDBStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  WAITING_LIST
 }

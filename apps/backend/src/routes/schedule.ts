@@ -4,7 +4,7 @@ import { prisma } from "../db";
 export const scheduleRoutes = new Elysia({ prefix: "/schedules" })
     .get("/", async ({ query }) => {
         const { classId, teacherId, academicYearId } = query;
-        
+
         const where: any = {};
         if (classId) where.classId = classId;
         if (teacherId) where.teacherId = teacherId;
@@ -19,7 +19,7 @@ export const scheduleRoutes = new Elysia({ prefix: "/schedules" })
                 academicYear: true,
             },
             orderBy: {
-                dayOfWeek: 'asc', 
+                dayOfWeek: 'asc',
                 // Note: String sorting for days might not be ideal (Monday, Tuesday...), 
                 // but acceptable for now or handle in frontend
             }
@@ -29,6 +29,7 @@ export const scheduleRoutes = new Elysia({ prefix: "/schedules" })
             classId: t.Optional(t.String()),
             teacherId: t.Optional(t.String()),
             academicYearId: t.Optional(t.String()),
+            dayOfWeek: t.Optional(t.String()),
         })
     })
     .post("/", async ({ body, set }) => {
@@ -38,7 +39,7 @@ export const scheduleRoutes = new Elysia({ prefix: "/schedules" })
         // Same Class OR Same Teacher
         // Same Day
         // Overlapping Time: (StartA < EndB) and (EndA > StartB)
-        
+
         // 1. Check Class Conflict
         const classConflict = await prisma.classSchedule.findFirst({
             where: {
@@ -104,6 +105,24 @@ export const scheduleRoutes = new Elysia({ prefix: "/schedules" })
             teacherId: t.String(),
             academicYearId: t.String(),
         })
+    })
+    .get("/:id", async ({ params: { id }, set }) => {
+        const schedule = await prisma.classSchedule.findUnique({
+            where: { id },
+            include: {
+                subject: true,
+                class: true,
+                teacher: true,
+                academicYear: true,
+            },
+        });
+        if (!schedule) {
+            set.status = 404;
+            return { error: "Schedule not found" };
+        }
+        return schedule;
+    }, {
+        params: t.Object({ id: t.String() })
     })
     .delete("/:id", async ({ params: { id }, set }) => {
         try {

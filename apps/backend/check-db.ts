@@ -1,13 +1,13 @@
-import { prisma } from "./src/db";
-
+import { PrismaClient } from '@prisma/client'
+const prisma = new PrismaClient()
 async function main() {
-  const users = await prisma.user.findMany({
-    select: { id: true, name: true, email: true, role: true }
+  const reqUserEmail = "guru1@sekolah.sch.id" // Wait, I don't know the user's email, let's just dump the counts of schedules by dayOfWeek.
+  
+  const schedules = await prisma.classSchedule.groupBy({
+    by: ['dayOfWeek'],
+    _count: { id: true }
   });
-  console.log("Total Users:", users.length);
-  console.table(users);
+  console.log("SCHEDULES BY DAY:", schedules);
+  
 }
-
 main()
-  .catch(console.error)
-  .finally(() => prisma.$disconnect());

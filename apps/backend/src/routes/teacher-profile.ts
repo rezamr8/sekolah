@@ -78,7 +78,7 @@ export const teacherProfileRoutes = new Elysia({ prefix: "/teacher-profiles" })
         }),
     })
     .post("/", async ({ body }) => {
-        const { userId, fullName, nip, gender, phone, address, subjectIds } = body;
+        const { userId, fullName, nip, nuptk, gender, phone, address, employmentStatus, lastEducation, certification, subjectIds } = body as any;
 
         const user = await prisma.user.findUnique({ where: { id: userId } });
         if (!user) throw new Error("User not found");
@@ -90,9 +90,13 @@ export const teacherProfileRoutes = new Elysia({ prefix: "/teacher-profiles" })
             userId,
             fullName,
             nip,
+            nuptk,
             gender,
             phone,
             address,
+            employmentStatus,
+            lastEducation,
+            certification
         };
 
         if (subjectIds && subjectIds.length > 0) {
@@ -110,21 +114,29 @@ export const teacherProfileRoutes = new Elysia({ prefix: "/teacher-profiles" })
             userId: t.String(),
             fullName: t.String(),
             nip: t.Optional(t.String()),
+            nuptk: t.Optional(t.String()),
             gender: t.Union([t.Literal('MALE'), t.Literal('FEMALE')]),
             phone: t.Optional(t.String()),
             address: t.Optional(t.String()),
+            employmentStatus: t.Optional(t.String()),
+            lastEducation: t.Optional(t.String()),
+            certification: t.Optional(t.Boolean()),
             subjectIds: t.Optional(t.Array(t.String())),
         }),
     })
     .put("/:id", async ({ params: { id }, body }) => {
-        const { fullName, nip, gender, phone, address, subjectIds } = body;
+        const { fullName, nip, nuptk, gender, phone, address, employmentStatus, lastEducation, certification, subjectIds } = body as any;
 
         const data: any = {
             ...(fullName && { fullName }),
             ...(nip !== undefined && { nip: nip || null }),
+            ...(nuptk !== undefined && { nuptk: nuptk || null }),
             ...(gender && { gender }),
             ...(phone !== undefined && { phone: phone || null }),
             ...(address !== undefined && { address: address || null }),
+            ...(employmentStatus !== undefined && { employmentStatus: employmentStatus || null }),
+            ...(lastEducation !== undefined && { lastEducation: lastEducation || null }),
+            ...(certification !== undefined && { certification }),
         };
 
         if (subjectIds) {
@@ -145,9 +157,13 @@ export const teacherProfileRoutes = new Elysia({ prefix: "/teacher-profiles" })
         body: t.Object({
             fullName: t.Optional(t.String()),
             nip: t.Optional(t.Union([t.String(), t.Null()])),
+            nuptk: t.Optional(t.Union([t.String(), t.Null()])),
             gender: t.Optional(t.Union([t.Literal('MALE'), t.Literal('FEMALE')])),
             phone: t.Optional(t.Union([t.String(), t.Null()])),
             address: t.Optional(t.Union([t.String(), t.Null()])),
+            employmentStatus: t.Optional(t.Union([t.String(), t.Null()])),
+            lastEducation: t.Optional(t.Union([t.String(), t.Null()])),
+            certification: t.Optional(t.Union([t.Boolean(), t.Null()])),
             subjectIds: t.Optional(t.Array(t.String())),
         }),
     })

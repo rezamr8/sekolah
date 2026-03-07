@@ -15,6 +15,10 @@ import { studentClassRoutes } from "./routes/student-class";
 import { journalRoutes } from "./routes/journal";
 import { attendanceRoutes } from "./routes/attendance";
 import { assessmentRoutes } from "./routes/assessment";
+import { ppdbRoutes } from "./routes/ppdb";
+import { taskAssignmentRoutes } from "./routes/task-assignment";
+import { teacherAbsenceRoutes } from "./routes/teacher-absence";
+import { userInfoRoutes } from "./routes/user-info";
 
 const app = new Elysia()
     .use(swagger())
@@ -43,6 +47,10 @@ const app = new Elysia()
     .use(journalRoutes)
     .use(attendanceRoutes)
     .use(assessmentRoutes)
+    .use(ppdbRoutes)
+    .use(taskAssignmentRoutes)
+    .use(teacherAbsenceRoutes)
+    .use(userInfoRoutes)
     .listen(3000);
 
 console.log(

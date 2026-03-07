@@ -8,7 +8,6 @@ import {
   Library,
   MessageCircle,
   Package,
-  School,
   UserCheck,
   Users,
   CalendarDays,
@@ -18,8 +17,9 @@ import {
   Briefcase,
   History,
   Settings,
-  ClipboardList,
-  UserCog
+  UserCog,
+  Building2,
+  NotebookTabs
 } from "lucide-react";
 
 export type NavItem = {
@@ -30,12 +30,10 @@ export type NavItem = {
   roles?: string[];
 };
 
-const iconProps = { className: "w-5 h-5" };
-
 export const dashboardNav: NavItem[] = [
   {
     title: "Overview",
-    href: "/",
+    href: "/admin",
     icon: LayoutDashboard,
   },
   {
@@ -51,23 +49,28 @@ export const dashboardNav: NavItem[] = [
       },
       {
         title: "Tahun Ajaran",
-        href: "/academic-years",
+        href: "/admin/academic-years",
         icon: CalendarDays,
       },
       {
         title: "Kelas",
-        href: "/class-rooms",
+        href: "/admin/class-rooms",
         icon: FolderKanban,
       },
       {
         title: "Mata Pelajaran",
-        href: "/subjects",
+        href: "/admin/subjects",
         icon: ListTodo,
       },
       {
         title: "PPDB Online",
         href: "/admin/ppdb",
         icon: FileText,
+      },
+      {
+        title: "Profil Sekolah",
+        href: "/admin/school-profile",
+        icon: Building2,
       },
     ],
   },
@@ -79,91 +82,72 @@ export const dashboardNav: NavItem[] = [
     items: [
       {
         title: "Data Guru",
-        href: "/teachers",
+        href: "/admin/teachers",
         icon: Briefcase,
       },
       {
         title: "Data Siswa",
-        href: "/students",
+        href: "/admin/students",
         icon: GraduationCap,
       },
     ],
   },
   {
     title: "Akademik",
-    href: "/academic",
+    href: "/admin/academic",
     icon: BookOpen,
     roles: ["ADMIN", "TEACHER"],
     items: [
       {
         title: "Jadwal Pelajaran",
-        href: "/academic/schedule",
+        href: "/admin/academic/schedule",
         icon: Calendar,
       },
       {
         title: "Jurnal Mengajar",
-        href: "/academic/journals",
+        href: "/admin/academic/journals",
         icon: History,
         roles: ["TEACHER"],
       },
       {
         title: "Presensi / Absensi",
-        href: "/academic/attendance",
+        href: "/admin/academic/attendance",
         icon: CheckSquare,
       },
       {
-        title: "E-Rapor & Penilaian",
-        href: "/academic/grades",
-        icon: UserCheck,
-      },
-    ],
-  },
-  {
-    title: "Keuangan",
-    href: "/finance",
-    icon: CreditCard,
-    roles: ["ADMIN"],
-    items: [
-      {
-        title: "Tagihan & SPP",
-        href: "/finance/billing",
-        icon: CreditCard,
-      },
-      {
-        title: "Laporan Keuangan",
-        href: "/finance/reports",
+        title: "Laporan Kehadiran",
+        href: "/admin/academic/attendance-report",
         icon: FileText,
       },
-    ],
-  },
-  {
-    title: "Komunikasi",
-    href: "/communication",
-    icon: MessageCircle,
-    roles: ["ADMIN", "TEACHER"],
-    items: [
       {
-        title: "Pengumuman",
-        href: "/communication/announcements",
-        icon: MessageCircle,
+        title: "Guru Inval / Absen",
+        href: "/admin/academic/teacher-absence",
+        icon: UserCog,
+        roles: ["ADMIN", "TEACHER"],
+      },
+      {
+        title: "E-Rapor & Penilaian",
+        href: "/admin/academic/grades",
+        icon: UserCheck,
+      },
+      {
+        title: "Tugas & Penugasan",
+        href: "/admin/task-assignments",
+        icon: NotebookTabs,
       },
     ],
   },
+
   {
-    title: "Sarana",
-    href: "/assets",
-    icon: Package,
-    roles: ["ADMIN"],
+    title: "Area Siswa",
+    href: "/student",
+    icon: GraduationCap,
+    roles: ["STUDENT"],
     items: [
       {
-        title: "Perpustakaan",
-        href: "/assets/library",
-        icon: Library,
-      },
-      {
-        title: "Inventaris",
-        href: "/assets/inventory",
-        icon: Package,
+        title: "Dashboard Siswa",
+        href: "/student/dashboard",
+        icon: LayoutDashboard,
       },
     ],
   },
